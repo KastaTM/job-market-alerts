@@ -13,7 +13,7 @@ Ordenado por impacto. Nada de esto es necesario para validar la POC.
 6. **Títulos en otros idiomas.** Activar equivalentes en español, portugués y alemán ("Analista de Datos", "Analista de Dados", "Datenwissenschaftler"…). Ya están comentados en `filters.yaml`.
 7. **Alias de ubicación adicionales.** Por ejemplo "Taufkirchen / Ottobrunn" (zona de Múnich en Airbus), "Sant Cugat", "Las Rozas" o "Alcobendas" (área metropolitana de Madrid), si interesan.
 8. **Exclusión "Beca".** Airbus publica becas con títulos como "#BECA AHE - Technical Data Engineer" que hoy pasan el filtro de título.
-9. **Nuevos proveedores.** Iberdrola, Deutsche Bank e ING. Primero hay que comprobar su plataforma (Workday, SuccessFactors, Phenom, Eightfold…) y añadir un `JobProvider` por plataforma nueva.
+9. **Nuevos proveedores.** Ver `docs/ATS_ANALYSIS.md`. Orden propuesto: Amadeus (Workday, solo configuración), adaptador SuccessFactors CSB (hasta 16 empresas), SmartRecruiters (SAP), Teamtailor (Vueling).
 10. **Roche.** Filtrar en servidor con la faceta `locations` (ciudades) si su volumen crece hacia las 2000 ofertas. Hoy se recorre entera (unas 60 peticiones).
 
 ## Calidad de las alertas

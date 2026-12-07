@@ -1,0 +1,158 @@
+# Análisis de viabilidad: otros ATS además de Workday
+
+Fecha: 7 de diciembre de 2026. Documento de análisis: **no se ha implementado ni activado nada**. `config/companies.yaml` y el código no cambian con este documento.
+
+## 0. Resumen
+
+- **SAP SuccessFactors es viable y es el siguiente proveedor a implementar.** De las 51 empresas de la lista, 16 publican sus ofertas en la plantilla estándar de SuccessFactors (Career Site Builder, CSB). Un único adaptador las cubriría todas.
+- La plantilla CSB sirve las ofertas en HTML del servidor, con identificador estable en la URL y metadatos schema.org en cada oferta. No hace falta API privada ni credenciales.
+- **Amadeus ya es Workday** (`amadeus.wd502.myworkdayjobs.com`, site `jobs`). Se puede añadir hoy a `companies.yaml` sin tocar código.
+- Detrás van **SmartRecruiters** (SAP, con API pública documentada; esfuerzo pequeño) y, si se confirma, **Teamtailor** (Vueling).
+- El resto usa plataformas que solo aparecen una vez en la lista (Eightfold, Avature, Phenom, Taleo, Radancy, iCIMS) o portales propios. No compensa un adaptador por empresa ahora mismo.
+- **Nestlé** queda excluida: su portal responde con un desafío de Cloudflare (HTTP 403). No se intentará esquivar.
+- 19 empresas siguen **sin identificar**, y de otras 2 (Redeia, Línea Directa) solo hay fuentes de terceros. Se dejan así en lugar de suponer la plataforma.
+
+## 1. Cómo se ha identificado cada plataforma
+
+Tres niveles de evidencia, de más a menos fuerte:
+
+| Nivel | Qué significa |
+|---|---|
+| **V** (verificado) | Se ha consultado el portal en esta sesión (navegador o petición directa) y se ha visto la firma de la plataforma o el contrato funcionando: `/search/`, `/sitemap.xml`, `robots.txt`, API. |
+| **U** (patrón de URL) | Las URLs de ofertas indexadas tienen el formato inequívoco de la plataforma. Por ejemplo, CSB usa `/job/<Ciudad>-<Título>-<Región>/<id numérico>/`, con los rótulos "Fecha / Ubicación / Empresa" o "Enviar candidatura ahora »". No se ha consultado el portal directamente. |
+| **T** (terceros) | Solo hay una fuente secundaria (agregadores, guías de candidatos). Se marca como "probable". |
+
+Antes de activar una empresa de nivel U o T hay que hacer la misma comprobación que para las de nivel V. Está descrita en la sección 3.4.
+
+## 2. Tabla por empresa
+
+Columnas: plataforma detectada, evidencia y viabilidad con el diseño actual.
+
+### 2.1 SuccessFactors con plantilla estándar (CSB): 16 empresas, objetivo del adaptador
+
+| Empresa | Portal | Evidencia | Viabilidad |
+|---|---|---|---|
+| Esteve | careers.esteve.com | V: sitemap real, microdata, 10 ofertas; robots bloquea `/services/` | Alta |
+| Alstom | jobsearch.alstom.com | V: `/search/` 25 por página; `/sitemap.xml` como feed Google Base (1763 ofertas, unos 18 MB); robots bloquea `/services/` | Alta (usar `/search/`, el feed pesa mucho) |
+| BASF | basf.jobs | V | Alta |
+| Schindler | job.schindler.com | V | Alta |
+| Zurich | careers.zurich.com | V | Alta |
+| Boehringer Ingelheim | jobs.boehringer-ingelheim.com | V | Alta |
+| Indra | careers.indragroup.com | V | Alta |
+| Adidas | jobs.adidas-group.com | U | Alta, si se confirma |
+| MAPFRE | jobs.mapfre.com | U (`/job/Majadahonda-.../1271537901`) | Alta, si se confirma |
+| Telefónica | jobs.telefonica.com | U, y la propia oferta remite a SuccessFactors | Alta, si se confirma |
+| Moeve | jobs.moeveglobal.com (y el antiguo jobs.cepsa.com) | U | Alta, si se confirma. Usar solo el dominio nuevo |
+| BMW | jobs.bmwgroup.com (bmwgroup.jobs es el escaparate) | U (`/job/München-.../1389479133/`) | Alta, si se confirma |
+| CUPRA / SEAT | jobs.volkswagen-group.com/SEAT | U | Alta, si se confirma. El sitio cuelga de una ruta, no de un dominio propio |
+| Técnicas Reunidas | careers.tecnicasreunidas.es | U | Alta, si se confirma |
+| Exolum | jobs.exolum.com | U | Alta, si se confirma |
+| Atos / Eviden | jobs.atos.net | U (`/job/Amstelveen-.../1190965301/`) | Alta, si se confirma |
+
+### 2.2 SuccessFactors sin la plantilla estándar: fuera del primer adaptador
+
+| Empresa | Qué hay | Evidencia | Viabilidad |
+|---|---|---|---|
+| Naturgy | Career site "clásico" de SuccessFactors (`career5.successfactors.eu`, páginas "Career Opportunities … Requisition ID") | T, más fragmentos de ofertas indexadas con ese formato | Media-baja. Es otro contrato distinto de CSB |
+| Redeia | Probablemente SuccessFactors (empleos.redeia.com) | T | Sin confirmar |
+| Heineken | Front propio sobre SuccessFactors | V | Baja: el HTML no es CSB |
+| Allianz | Front Phenom sobre SuccessFactors (AZGROUPPROD) | V | Baja: habría que adaptar Phenom |
+
+### 2.3 Otras plataformas identificadas
+
+| Empresa | Plataforma | Evidencia | Viabilidad |
+|---|---|---|---|
+| **Amadeus** | **Workday** (amadeus.wd502, site `jobs`, faceta `locationCountry`, 122 ofertas) | V (CXS respondió 200) | **Inmediata: solo configuración** |
+| SAP | SmartRecruiters (company id `SAPITBusinessSysteme`) | V: API pública, 1366 ofertas, 22 en España | Alta, con un adaptador pequeño |
+| (Telefónica Tech) | SmartRecruiters (`telefonicatech`) | U | Filial. Vendría gratis con el adaptador de SmartRecruiters |
+| Vueling | Teamtailor (vueling.teamtailor.com) | U | Media-alta. Falta verificar el listado público |
+| Ericsson | Eightfold (jobs.ericsson.com/careers) | V | Media. Es la única empresa con Eightfold |
+| Siemens | Avature | V | Media-baja. Es la única con Avature |
+| Mercedes-Benz | Front propio sobre Oracle Taleo (su aviso de cookies cita `tas-daimler.taleo.net`) | U | Baja |
+| IKEA | jobs.ikea.com, con patrón de URL de Radancy/TalentBrew (`/job/<ciudad>/<slug>/24107/<id>`) | U, sin confirmar | Media-baja |
+| AXA | Varía por país: Jibe en el Reino Unido, iCIMS (`careers-en-axa.icims.com`), careers.axa.com | U | Baja: varios portales |
+| Danone | Front AEM; la candidatura va a iCIMS | V | Baja |
+| Ryanair | WordPress propio (careers.ryanair.com). Su cuenta de Workable tiene 0 ofertas | U | Baja: habría que extraer el HTML del sitio |
+| Línea Directa | Portal propio (empleo.lineadirecta.com) | T | Sin confirmar |
+| Nestlé | Protegido con desafío de Cloudflare (403) | V | **Excluida.** No se esquiva la protección |
+
+### 2.4 Sin identificar: 19 empresas
+
+CaixaBank (caixabankcareers.com es un portal propio con mapa y alertas, pero el ATS que hay detrás no se ha podido ver), Banco Sabadell, Bankinter (publica las ofertas en su blog e InfoJobs), Mutua Madrileña, Sanitas, Mahou San Miguel, ISDIN, Eurostars, Mercadona, Hyundai (jobs.hyundai-europe.com, plataforma sin confirmar), Apple (jobs.apple.com, portal propio; no comprobado en esta sesión), Bayer, AENA, ACS, Dragados, ONCE, Air Europa, Occident (formulario propio de CV) y LaLiga (pool de talento propio).
+
+Redeia y Línea Directa aparecen en las tablas anteriores, pero solo con nivel T.
+
+Para identificarlas haría falta abrir cada portal en el navegador integrado. Cada sitio pide su propia aprobación, así que se deja para cuando se decida incorporarlas.
+
+## 3. Viabilidad de SAP SuccessFactors (CSB)
+
+### 3.1 Contrato público observado
+
+1. **Listado.** `GET https://{host}/search/?q=&startrow={n}` devuelve HTML del servidor con 25 ofertas por página. Cada fila (`tr.data-row` o `div.job-tile-cell`, según la plantilla) trae un enlace `a.jobTitle-link` con el título, la ubicación y a veces la fecha. El total aparece en la propia página.
+2. **Feed alternativo.** `GET https://{host}/sitemap.xml` puede ser:
+   - un sitemap normal con URLs `/job/<slug>/<id>/`, o
+   - un feed Google Base con `g:id`, título, `g:location`, `g:employer` y `g:expiration_date`.
+
+   Con el feed basta una petición al día, pero puede pesar mucho (Alstom ronda los 18 MB).
+3. **Detalle.** Cada oferta lleva microdata schema.org (`itemprop` `title`, `datePosted`, `addressLocality`, `addressCountry`), así que la fecha se lee en ISO y no hay que interpretar "27 nov 2025" o "Mar 20, 2025" según el idioma.
+4. **Identidad.** El número final de la URL (`/1227474601/`) identifica la publicación. La página suele mostrar además el "Job ID" o "Requisition ID" interno, que puede ir en `id_hints` como ya se hace con Workday.
+5. **Restricciones.** El `robots.txt` comprobado (Esteve, Alstom) bloquea `/services/`. Por eso **no se usarán** ni el RSS `/services/rss/job/` ni los endpoints JSON de `/services/…`, aunque existan. `/search/`, `/job/` y `/sitemap.xml` no están bloqueados.
+
+### 3.2 Encaje en el diseño actual
+
+`Pipeline` ya elige el proveedor por el campo `provider` de cada empresa (`build_provider` en `src/pipeline.py`). Filtros, base de datos, bootstrap por empresa, `id_hints` y Telegram no cambian. Bastaría con:
+
+- `src/providers/successfactors.py` con `list_postings()` (paginar `/search/`, o leer el feed si es Google Base y pesa poco) y `enrich()` (detalle con microdata), solo para las ofertas nuevas que pasen el filtro de título, como en Workday.
+- Una rama `successfactors` en `build_provider`.
+- Una entrada por empresa, por ejemplo:
+  ```yaml
+  - key: esteve
+    name: Esteve
+    provider: successfactors
+    base_url: https://careers.esteve.com
+  ```
+- Fixtures HTML reales (una página de `/search/` y una de detalle por variante de plantilla) y tests con el mismo `FakeSession`.
+- Una comprobación de `robots.txt` por host al empezar cada ejecución (`urllib.robotparser`, sin dependencias nuevas).
+
+El filtro por país se hace en cliente con la ubicación del listado. Muchos sitios CSB aceptan facetas en la URL (por ejemplo `optionsFacetsDD_country`), pero el nombre varía por sitio. Se activaría solo donde se compruebe, como con las facetas de Workday.
+
+### 3.3 Volumen y riesgos
+
+- **Volumen.** Una petición por cada 25 ofertas, más un detalle por oferta nueva relevante. Alstom (unas 1760 ofertas) serían unas 71 páginas, alrededor de un minuto con 0,5 s de pausa. La mayoría de sitios tiene menos de 500 ofertas.
+- **Plantillas.** Hay al menos dos maquetaciones del listado (tabla y tarjetas). El parser debe aceptar ambas y fallar de forma visible (`ProviderError`) si no encuentra filas cuando el total es mayor que cero.
+- **Sitios que cuelgan de una ruta.** CUPRA/SEAT vive en `jobs.volkswagen-group.com/SEAT/`, así que `base_url` debe admitir una ruta.
+- **Bloqueos.** No se ha probado si estos hosts bloquean las IP de GitHub Actions como hace Workday. Da igual: la ejecución ya es local, en Windows.
+- **Lo que no se hará.** No se falseará el user-agent, no se usarán las rutas que robots bloquea y no se esquivarán protecciones anti-bot.
+
+### 3.4 Comprobación previa a activar cada empresa
+
+Para cada host, desde el PC y con unas 4 peticiones:
+
+1. Leer `robots.txt`.
+2. Pedir `/search/?q=&startrow=0`: ¿responde 200 y hay filas?
+3. Pedir `/sitemap.xml`: ¿es sitemap o feed, y cuánto pesa?
+4. Abrir una oferta: ¿lleva microdata con `datePosted`?
+
+Después, `--mode dry-run --companies <clave>` y `bootstrap` de esa empresa, igual que con las de Workday.
+
+### 3.5 Esfuerzo estimado
+
+Un módulo de unas 200 líneas más los tests, similar a `workday.py`. Lo que más trabajo da es reunir fixtures reales de las dos plantillas. No requiere credenciales ni acciones externas más allá de las peticiones públicas de lectura.
+
+## 4. Orden recomendado
+
+| Paso | Qué | Empresas que añade | Coste |
+|---|---|---|---|
+| 0 | Añadir Amadeus a `companies.yaml` (Workday) | 1 | Solo configuración |
+| 1 | Adaptador SuccessFactors CSB | Hasta 16 (7 verificadas y 9 por confirmar) | Medio |
+| 2 | Adaptador SmartRecruiters (API pública `api.smartrecruiters.com/v1/companies/{id}/postings`) | SAP (y Telefónica Tech) | Bajo |
+| 3 | Teamtailor, tras verificar su listado público | Vueling | Bajo, si se confirma |
+| 4 | Identificar las 19 empresas pendientes y confirmar las 2 de nivel T | Por determinar | Bajo por empresa (navegador) |
+| 5 | Eightfold, Avature, Phenom, Taleo, Radancy, iCIMS, SuccessFactors clásico | Una empresa cada uno | Medio por plataforma, poco retorno |
+| — | Nestlé | — | Excluida (Cloudflare) |
+
+## 5. Estado
+
+- **Implementado:** nada. Este documento es solo análisis.
+- **Verificado:** las plataformas marcadas con V en la sección 2; el contrato CSB en Esteve y Alstom (listado, sitemap, microdata, robots); la API de SmartRecruiters de SAP; el CXS de Amadeus.
+- **Pendiente:** confirmar las 9 empresas CSB de nivel U, Vueling y las de nivel T; identificar las 19 sin plataforma conocida.
