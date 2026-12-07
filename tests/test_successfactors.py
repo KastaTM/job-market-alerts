@@ -6,6 +6,7 @@ import pytest
 
 from src.providers.base import ProviderError
 from src.providers.successfactors import (
+    _drop_contained,
     SuccessFactorsProvider,
     parse_date,
     parse_job_page,
@@ -264,4 +265,15 @@ def test_enrich_merges_listing_city_with_country_only_microdata():
         "/5/": ok('<span itemprop="jobLocation"><meta itemprop="streetAddress" content="ES"></span>'),
     })
     detailed = provider.enrich(provider.list_postings()[0])
-    assert detailed.locations == ("ES", "Madrid, ES")
+    assert detailed.locations == ("Madrid, ES",)
+
+
+@pytest.mark.parametrize("given, expected", [
+    (("Madrid, ES", "Madrid, MD, ES"), ("Madrid, MD, ES",)),            # Indra, real run
+    (("Madrid alcobendas, ES", "Madrid alcobendas, Madrid, ES"), ("Madrid alcobendas, Madrid, ES",)),
+    (("MADRID, ES", "Madrid, ES"), ("MADRID, ES",)),
+    (("Barcelona, ES", "Madrid, ES"), ("Barcelona, ES", "Madrid, ES")),
+    (("", "Cairo, EG"), ("Cairo, EG",)),
+])
+def test_contained_locations_are_dropped(given, expected):
+    assert _drop_contained(given) == expected

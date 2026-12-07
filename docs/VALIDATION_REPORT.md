@@ -140,3 +140,30 @@ Con esto quedan verificados con el código Python real: extracción en las 33 em
 Ejecución diaria registrada a las 19:30 (hora local), con recuperación si el PC estaba apagado o suspendido.
 
 **Pendiente de observar:** el primer aviso real de una oferta nueva en una ejecución programada. La lógica está cubierta por tests y el envío real ya se probó con `--test-notification`.
+
+## 8. SuccessFactors y Amadeus: dry-run real (2026-12-07 16:34–16:37, Windows, conexión doméstica)
+
+`python main.py --mode dry-run --companies amadeus,alstom,esteve,schindler,boehringer,indra,adidas,mapfre,telefonica,tecnicasreunidas,exolum,atos`, ejecutado por el usuario después de `git pull` (138 tests en verde en su PC).
+
+| Empresa | Listadas | Total del portal | Peticiones de listado | Título encaja | Relevantes |
+|---|---|---|---|---|---|
+| Amadeus (Workday, 3 de 8 países con ofertas) | 17 | 17 | 2 | 0 | 0 |
+| Alstom | 1751 | 1751 | 72 | 11 | 0 |
+| Esteve | 10 | 10 | 2 | 0 | 0 |
+| Schindler | 915 | 915 | 38 | 1 | 1 |
+| Boehringer Ingelheim | 641 | 641 | 27 | 7 | 1 |
+| Indra | 607 | 607 | 26 | 11 | 7 |
+| adidas | 922 | 922 | 20 | 1 | 0 |
+| MAPFRE | 92 | 92 | 5 | 1 | 1 |
+| Telefónica | 182 | 182 | 14 | 2 | 2 |
+| Técnicas Reunidas | 111 | 111 | 6 | 0 | 0 |
+| Exolum | 7 | 7 | 2 | 0 | 0 |
+| Atos / Eviden | 435 | 435 | 10 | 5 | 0 |
+
+Las peticiones de listado incluyen `robots.txt`.
+
+- En todas las empresas, el número de ofertas listadas coincide con el total que anuncia el portal. Hubo 0 errores (`ok=True`). Duración: 2 min 53 s.
+- Hubo 12 ofertas relevantes, todas en Madrid, Barcelona o Londres. Por ejemplo: Indra "SENIOR DATA ENGINEER" (Madrid), Telefónica "Data Engineer" (Madrid), MAPFRE "DATA SCIENTIST SENIOR" (Madrid) y Schindler "Business Intelligence & Analytics Specialist" (Alcobendas).
+- Corrección tras la prueba: la ubicación salía repetida ("Madrid, ES; Madrid, MD, ES") al unir la del listado con la de la microdata. Ahora se descarta la que ya está contenida en otra más completa.
+- Dato de origen sin corregir: Boehringer publica `addressCountry` truncado ("London, UK, Ab"). No afecta al filtro, que busca la ciudad.
+- Pendiente: `bootstrap` de las 12 empresas y primera ejecución `monitor` con ellas.

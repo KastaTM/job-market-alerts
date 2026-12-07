@@ -31,6 +31,7 @@ from urllib.robotparser import RobotFileParser
 
 import requests
 
+from src.filters import normalize
 from src.models import JobPosting
 from src.providers.base import JobProvider, ProviderError
 from src.providers.http import DEFAULT_USER_AGENT, HttpClient
@@ -154,7 +155,7 @@ class SuccessFactorsProvider(JobProvider):
         detail = parse_job_page(self._get_html(posting.url))
         # Some sites put only the country in the microdata ("ES") while the
         # listing shows the city ("Madrid, MD, ES, 28050"): keep both.
-        locations = tuple(dict.fromkeys(detail.locations + posting.locations))
+        locations = _drop_contained(detail.locations + posting.locations)
         return posting.with_updates(
             title=detail.title or posting.title,
             locations=locations,
@@ -307,6 +308,22 @@ def parse_job_page(html: str) -> JobDetail:
     detail.country = next((a["addressCountry"] for a in parser.addresses if a.get("addressCountry")), None)
     detail.posted_date = parse_date(parser.props.get("datePosted"))
     return detail
+
+
+def _drop_contained(locations: tuple[str, ...]) -> tuple[str, ...]:
+    """Remove duplicates and entries contained in a more detailed one.
+
+    ("Madrid, ES", "Madrid, MD, ES") -> ("Madrid, MD, ES",)
+    """
+    parts = {loc: frozenset(normalize(p) for p in loc.split(",") if p.strip()) for loc in locations}
+    unique: list[str] = []
+    for loc in locations:
+        if parts[loc] and all(parts[loc] != parts[kept] for kept in unique):
+            unique.append(loc)
+    return tuple(
+        loc for loc in unique
+        if not any(other != loc and parts[loc] < parts[other] for other in unique)
+    )
 
 
 def parse_date(value: str | None) -> str | None:

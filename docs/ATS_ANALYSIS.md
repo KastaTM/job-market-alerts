@@ -191,10 +191,11 @@ Como algunos portales solo ponen el país en la microdata, el adaptador une las 
 
 ### 6.3 Coste por ejecución
 
-Las 11 empresas suman unas 210 páginas de listado al día, con 0,5 s de pausa entre páginas del mismo portal. A eso se suma una petición de detalle por cada oferta cuyo título encaja y que todavía no está guardada. SuccessFactors no tiene filtro de país en servidor, así que las ofertas de títulos relevantes de otros países se vuelven a consultar cada día; en Alstom son unas 20. Debería añadir unos 5 o 6 minutos a la ejecución, lejos del límite de 30 minutos de la tarea programada. La duración real queda por medir.
+Las 11 empresas suman unas 210 páginas de listado al día, con 0,5 s de pausa entre páginas del mismo portal. A eso se suma una petición de detalle por cada oferta cuyo título encaja y que todavía no está guardada. SuccessFactors no tiene filtro de país en servidor, así que las ofertas de títulos relevantes de otros países se vuelven a consultar cada día; en Alstom son unas 20. En la prueba real, las 12 empresas nuevas tardaron 2 min 53 s, lejos del límite de 30 minutos de la tarea programada.
 
 ### 6.4 Estado
 
 - **Implementado:** `src/providers/successfactors.py`, `src/providers/http.py` (reintentos comunes, también para Workday), la rama en `build_provider`, 28 tests nuevos con extractos reales de Alstom y Esteve (`tests/fixtures/successfactors/`), Amadeus y las 11 empresas en la configuración.
 - **Verificado:** el contrato de cada portal de la tabla 6.1 desde el navegador; los tests (138 en verde).
-- **Pendiente:** la primera ejecución real desde el PC (`dry-run` y después `bootstrap` de las 12 empresas nuevas), y medir la duración.
+- **Verificado en real (dry-run desde el PC):** las 12 empresas listan exactamente el total que anuncia su portal, sin errores, en 2 min 53 s. Detalle en `docs/VALIDATION_REPORT.md`, sección 8.
+- **Pendiente:** `bootstrap` de las 12 empresas.
