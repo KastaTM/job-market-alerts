@@ -1,6 +1,6 @@
 # Job Market Alerts (POC)
 
-Consulta cada día los portales de empleo corporativos de 53 entradas (lista en `config/companies.yaml`): 36 en Workday (DWS va dentro de Deutsche Bank) y 17 en SAP SuccessFactors. Filtra las ofertas por puesto y ubicación y avisa por Telegram de las nuevas. Guarda el estado en SQLite.
+Consulta cada día los portales de empleo corporativos de 56 empresas activas (lista en `config/companies.yaml`): 36 en Workday (DWS va dentro de Deutsche Bank), 16 en SAP SuccessFactors, 2 en Teamtailor, 1 en Avature y SAP a través del sitemap de su web de empleo. Filtra las ofertas por puesto y ubicación y avisa por Telegram de las nuevas. Guarda el estado en SQLite.
 
 > **Dónde se ejecuta:** cada día a las 19:30 (configurable) en un ordenador con Windows (Programador de tareas). Workday responde `HTTP 429` a las peticiones que llegan desde GitHub Actions (ver `docs/VALIDATION_REPORT.md`, sección 6), así que el cron de GitHub está desactivado. El workflow se conserva para ejecuciones manuales o para un runner propio.
 
@@ -16,7 +16,10 @@ config/companies.yaml   empresas: proveedor y datos del portal (Workday: host, t
 config/filters.yaml     puestos, ubicaciones (con alias), exclusiones y overrides por empresa
 src/providers/workday.py         adaptador para cualquier portal Workday (API JSON pública)
 src/providers/successfactors.py  adaptador para portales SuccessFactors con resultados en HTML
-src/providers/http.py            timeouts y reintentos comunes
+src/providers/teamtailor.py      adaptador Teamtailor (feed RSS público)
+src/providers/avature.py         adaptador Avature (páginas de búsqueda)
+src/providers/sitemap_jsonld.py  sitemap de ofertas + JSON-LD JobPosting (SAP)
+src/providers/http.py            timeouts, reintentos y robots.txt (con comodines) comunes
 src/filters.py          filtros sin distinguir mayúsculas ni acentos, por palabra completa
 src/database.py         SQLite: identidad (empresa, requisición), estados de notificación
 src/notifier.py         Telegram Bot API
@@ -143,7 +146,13 @@ Sirve para portales cuya búsqueda devuelve los resultados en el HTML. Suelen te
 3. Si la página de búsqueda no trae ofertas en el HTML porque las pinta el navegador (Moeve, BMW, BASF, SEAT), el adaptador no sirve. Esos portales sacan los datos de `/services/`, que su `robots.txt` prohíbe.
 4. Añade un bloque con `provider: successfactors` y `base_url`. Prueba primero con `python main.py --mode dry-run --companies <clave>` y después ejecuta `bootstrap` con esa clave.
 
-Otros ATS necesitarán un proveedor que implemente `JobProvider` (`list_postings` y `enrich`) y una rama en `build_provider`. Ver `docs/ATS_ANALYSIS.md`.
+## Añadir una empresa con Teamtailor, Avature o sitemap con JSON-LD
+
+- **Teamtailor:** `provider: teamtailor` y `base_url` (por ejemplo `https://careers.vueling.com`). Comprueba antes que `{base_url}/jobs.rss` responde.
+- **Avature:** `provider: avature` y `base_url` hasta el nombre del portal (por ejemplo `https://mercadona.avature.net/es_ES/Careers`). Comprueba antes que `{base_url}/SearchJobs/` lista ofertas. Ojo con los portales enormes: salen 6 ofertas por página.
+- **Sitemap con JSON-LD:** `provider: sitemap_jsonld` y `sitemap_url`. Las URLs de oferta deben tener la forma `/jobs/<id>/<texto>/`; si es otra, añade `job_pattern` con los grupos `id` y `slug`. Cada oferta debe llevar un `JobPosting` en JSON-LD.
+
+Todos los adaptadores leen `robots.txt`, comodines `*` y `$` incluidos, y no piden nada que prohíba. Otros ATS necesitarán un proveedor que implemente `JobProvider` (`list_postings` y `enrich`) y una rama en `build_provider`. Ver `docs/ATS_ANALYSIS.md`.
 
 ## Base de datos
 

@@ -251,3 +251,16 @@ Cada portal se ha abierto en el navegador integrado, buscando la firma de la pla
 | SmartRecruiters | SAP | 4 (API pública, poco esfuerzo) |
 | Oracle (Recruiting Cloud / Taleo) | Mahou, Mercedes-Benz | 5 |
 | Otras con una sola empresa (Cornerstone, Bizneo, Eightfold, Phenom, iCIMS, Radancy, Apple) | 1 cada una | después |
+
+## 8. Cuatro conectores nuevos (7 de diciembre, tarde)
+
+| Conector previsto | Resultado | Motivo |
+|---|---|---|
+| SmartRecruiters (SAP) | **Hecho por otra vía:** `sitemap_jsonld` | `api.smartrecruiters.com/robots.txt` prohíbe todo (`Disallow: /`) salvo a LinkedInBot. En cambio, `jobs.sap.com/robots.txt` lo permite todo menos las búsquedas (`/*?q=`…). `jobs.sap.com/en/jobs/sitemap.xml` lista las ~1300 ofertas en una petición y cada oferta lleva un `JobPosting` en JSON-LD |
+| SuccessFactors "clásico" (Naturgy, Sabadell, LaLiga) | **No viable** | `career2/career5.successfactors.eu/robots.txt`: `Disallow: /` |
+| Teamtailor (Sanitas, Vueling) | **Hecho** | Feed `/jobs.rss` con paginación por `offset` (100 por petición), título, fecha y ubicaciones. `robots.txt` solo bloquea rutas privadas |
+| Avature (Mercadona, Siemens) | **Hecho para Mercadona** | Búsqueda HTML a 6 resultados por página (el parámetro de tamaño se ignora); ~300 ofertas, unas 50 peticiones. Siemens muestra "999+" y su filtro de país se carga con JavaScript sin identificadores visibles: recorrerla entera serían cientos de peticiones al día, así que queda fuera |
+
+Además, `urllib.robotparser` no entiende los comodines `*` y `$` (por ejemplo `Disallow: /*?q=` en SAP o `Disallow: /*/Careers/*qtvc=` en Avature). Ahora todos los adaptadores usan `RobotsPolicy` (`src/providers/http.py`), que los aplica según el RFC 9309: gana la regla más larga y, en caso de empate, `Allow`.
+
+**Estado:** implementado y probado (191 tests). Pendiente: dry-run real de `sap,sanitas,vueling,mercadona` desde el PC.

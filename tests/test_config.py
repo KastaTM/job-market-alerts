@@ -16,16 +16,18 @@ def test_companies_are_complete_and_unique():
     keys = [c["key"] for c in companies]
     assert len(keys) == len(set(keys))
     for c in companies:
-        assert c["provider"] in ("workday", "successfactors"), c["key"]
+        assert c["provider"] in ("workday", "successfactors", "teamtailor", "avature", "sitemap_jsonld"), c["key"]
         if c["provider"] == "workday":
             assert {"key", "name", "host", "tenant", "site"} <= c.keys(), c["key"]
             assert c["host"].split(".")[0] == c["tenant"], c["key"]
             assert c["host"].endswith(".myworkdayjobs.com"), c["key"]
             if "facet_filter" in c:
                 assert c["facet_filter"]["parameter"] and c["facet_filter"]["values"], c["key"]
+        elif c["provider"] == "sitemap_jsonld":
+            assert c["sitemap_url"].startswith("https://"), c["key"]
         else:
             assert {"key", "name", "base_url"} <= c.keys(), c["key"]
-            assert c["base_url"].startswith("https://") and "/search" not in c["base_url"], c["key"]
+            assert c["base_url"].startswith("https://") and "/search" not in c["base_url"].lower(), c["key"]
 
 
 def test_every_company_builds_a_provider():
@@ -34,7 +36,7 @@ def test_every_company_builds_a_provider():
         if c["provider"] == "workday":
             assert isinstance(provider, WorkdayProvider)
             assert provider.api_base == f"https://{c['host']}/wday/cxs/{c['tenant']}/{c['site']}"
-        else:
+        elif c["provider"] == "successfactors":
             assert isinstance(provider, SuccessFactorsProvider)
             assert provider.search_url(0) == f"{c['base_url'].rstrip('/')}/search/?q=&startrow=0"
 

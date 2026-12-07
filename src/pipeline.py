@@ -14,7 +14,10 @@ from src.database import JobStore, row_to_posting
 from src.filters import FilterSet
 from src.notifier import NotificationError, TelegramNotifier
 from src.providers.base import JobProvider, ProviderError
+from src.providers.avature import AvatureProvider
+from src.providers.sitemap_jsonld import SitemapJsonLdProvider
 from src.providers.successfactors import SuccessFactorsProvider
+from src.providers.teamtailor import TeamtailorProvider
 from src.providers.workday import WorkdayProvider
 
 log = logging.getLogger(__name__)
@@ -81,6 +84,13 @@ def build_provider(company: dict, defaults: dict) -> JobProvider:
         )
     if provider == "successfactors":
         return SuccessFactorsProvider(base_url=company["base_url"], **common)
+    if provider == "teamtailor":
+        return TeamtailorProvider(base_url=company["base_url"], **common)
+    if provider == "avature":
+        return AvatureProvider(base_url=company["base_url"], **common)
+    if provider == "sitemap_jsonld":
+        extra = {"job_pattern": company["job_pattern"]} if company.get("job_pattern") else {}
+        return SitemapJsonLdProvider(sitemap_url=company["sitemap_url"], **extra, **common)
     raise ValueError(f"{company.get('key')}: unsupported provider {provider!r}")
 
 

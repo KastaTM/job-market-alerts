@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:tt="https://teamtailor.com/locations">
+  <channel>
+    <title>Vueling</title>
+    <description>Current job openings</description>
+    <link>https://careers.vueling.com/jobs</link>
+    <item>
+      <title>NETWORK DATA ANALYST</title>
+      <description></description>
+      <pubDate>Thu, 29 Oct 2026 12:26:34 +0100</pubDate>
+      <link>https://careers.vueling.com/jobs/8635804-network-data-analyst</link>
+      <remoteStatus>none</remoteStatus>
+      <guid>59ad16cf-3a97-41e6-9207-754068dd251b</guid>
+      <tt:locations>
+        <tt:location>
+          <tt:name>Viladecans - Barcelona</tt:name>
+          <tt:address>Carrer Catalunya, 83</tt:address>
+          <tt:zip>08840</tt:zip>
+          <tt:city>Viladecans</tt:city>
+          <tt:country>Spain</tt:country>
+        </tt:location>
+      </tt:locations>
+      <tt:department>Network &amp; Strategy</tt:department>
+      <tt:role/>
+    </item>
+    <item>
+      <title>AIRPORT REPRESENTATIVE (AMS)</title>
+      <description></description>
+      <pubDate>Wed, 18 Nov 2026 11:32:48 +0100</pubDate>
+      <link>https://careers.vueling.com/jobs/8760682-airport-representative-ams</link>
+      <remoteStatus>none</remoteStatus>
+      <guid>c653244d-f75f-4217-8541-461d2f1dbd8f</guid>
+      <tt:locations>
+        <tt:location>
+          <tt:name/>
+          <tt:address/>
+          <tt:zip>1011 PL</tt:zip>
+          <tt:city>Amsterdam</tt:city>
+          <tt:country>Netherlands</tt:country>
+        </tt:location>
+      </tt:locations>
+      <tt:department>Operations</tt:department>
+      <tt:role/>
+    </item>
+    <item>
+      <title>Customer Service Technology &amp; Operations Manager</title>
+      <description></description>
+      <pubDate>Thu, 26 Nov 2026 15:03:11 +0100</pubDate>
+      <link>https://careers.vueling.com/jobs/8801098-customer-service-technology-operations-manager</link>
+      <remoteStatus>hybrid</remoteStatus>
+      <guid>d10f35be-475d-48eb-9b4d-d78eff67c6e8</guid>
+      <tt:locations>
+        <tt:location>
+          <tt:name>Viladecans - Barcelona</tt:name>
+          <tt:address>Carrer Catalunya, 83</tt:address>
+          <tt:zip>08840</tt:zip>
+          <tt:city>Viladecans</tt:city>
+          <tt:country>Spain</tt:country>
+        </tt:location>
+      </tt:locations>
+      <tt:department>Customer</tt:department>
+      <tt:role/>
+    </item>
+  </channel>
+</rss>

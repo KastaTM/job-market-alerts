@@ -1,6 +1,7 @@
 # Companies to monitor. Every career site is described by data only:
 # adding a company = adding a block here (no code changes).
-# Two providers: "workday" and "successfactors" (see the bottom of this file).
+# Providers: workday, successfactors, teamtailor, avature and sitemap_jsonld
+# (see the sections at the bottom of this file).
 #
 # How to find host / tenant / site: open the company's job search page; the URL
 # looks like https://{host}/{lang}/{site}, and the API lives at
@@ -524,3 +525,42 @@ companies:
     provider: successfactors
     enabled: false
     base_url: https://careers.zurich.com
+
+# ---------------------------------------------------------------------------
+# Teamtailor career sites: public RSS feed {base_url}/jobs.rss (verified
+# 2026-12-07). The feed has title, date and locations: no detail requests.
+
+  - key: sanitas
+    name: Sanitas
+    provider: teamtailor
+    enabled: true
+    base_url: https://empleo.sanitas.es        # ~160 postings, 2 requests
+
+  - key: vueling
+    name: Vueling
+    provider: teamtailor
+    enabled: true
+    base_url: https://careers.vueling.com
+
+# ---------------------------------------------------------------------------
+# Avature career sites: server-rendered search pages, 6 results per page
+# (verified 2026-12-07). base_url is the portal root, e.g. .../es_ES/Careers.
+# Siemens (jobs.siemens.com/en_US/externaljobs) is Avature too but is not
+# added: thousands of postings at 6 per page and no usable country filter.
+
+  - key: mercadona
+    name: Mercadona
+    provider: avature
+    enabled: true
+    base_url: https://mercadona.avature.net/es_ES/Careers   # ~300 postings, ~50 pages
+
+# ---------------------------------------------------------------------------
+# Sites with a job sitemap and schema.org JobPosting JSON-LD on every job page
+# (verified 2026-12-07). SAP's own API host (SmartRecruiters) is disallowed by
+# its robots.txt, the public career site is not.
+
+  - key: sap
+    name: SAP
+    provider: sitemap_jsonld
+    enabled: true
+    sitemap_url: https://jobs.sap.com/en/jobs/sitemap.xml   # ~1300 postings in one request

@@ -25,16 +25,15 @@ import logging
 import re
 import time
 from collections.abc import Callable
-from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
-from urllib.robotparser import RobotFileParser
 
 import requests
 
 from src.filters import normalize
 from src.models import JobPosting
 from src.providers.base import JobProvider, ProviderError
-from src.providers.http import DEFAULT_USER_AGENT, HttpClient
+from src.providers.htmltext import TextCapture
+from src.providers.http import DEFAULT_USER_AGENT, HttpClient, RobotsGuard
 
 log = logging.getLogger(__name__)
 
@@ -65,7 +64,6 @@ class SuccessFactorsProvider(JobProvider):
         parts = urlsplit(self.base_url)
         if parts.scheme != "https" or not parts.netloc:
             raise ValueError(f"{company_key}: base_url must be an https URL, got {base_url!r}")
-        self.origin = f"{parts.scheme}://{parts.netloc}"
         self.user_agent = user_agent
         self.page_delay = page_delay
         self.http = HttpClient(
@@ -81,21 +79,10 @@ class SuccessFactorsProvider(JobProvider):
             sleep=sleep,
         )
         self._sleep = sleep
-        self._robots: RobotFileParser | None = None
-
-    # ------------------------------------------------------------- robots
-    def _check_robots(self, url: str) -> None:
-        if self._robots is None:
-            # RFC 9309: a 4xx robots.txt means "no restrictions"; 5xx is retried and then fails.
-            response = self.http.send("GET", f"{self.origin}/robots.txt", accept=lambda s: s < 500)
-            self._robots = RobotFileParser()
-            self._robots.parse(response.text.splitlines() if response.status_code == 200 else [])
-        if not self._robots.can_fetch(self.user_agent, url):
-            raise ProviderError(f"{self.company_key}: robots.txt disallows {url}")
+        self.robots = RobotsGuard(self.http, user_agent)
 
     def _get_html(self, url: str) -> str:
-        self._check_robots(url)
-        return self.http.send("GET", url).text
+        return self.robots.get_text(url)
 
     # ------------------------------------------------------------- listing
     def search_url(self, startrow: int) -> str:
@@ -166,53 +153,13 @@ class SuccessFactorsProvider(JobProvider):
 
 
 # ---------------------------------------------------------------- parsing
-class _Capture(HTMLParser):
-    """HTMLParser that can collect the text of an element, nested tags included."""
-
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self._tag: str | None = None
-        self._depth = 0
-        self._text: list[str] = []
-        self._on_done: Callable[[str], None] | None = None
-
-    def capture(self, tag: str, on_done: Callable[[str], None]) -> None:
-        self._tag, self._depth, self._text, self._on_done = tag, 1, [], on_done
-
-    @property
-    def capturing(self) -> bool:
-        return self._tag is not None
-
-    def handle_starttag(self, tag, attrs):
-        if self._tag == tag:
-            self._depth += 1
-        else:
-            self.start(tag, dict(attrs))
-
-    def handle_endtag(self, tag):
-        if self._tag != tag:
-            return
-        self._depth -= 1
-        if self._depth == 0:
-            text = " ".join("".join(self._text).split())
-            callback, self._tag, self._on_done = self._on_done, None, None
-            callback(text)
-
-    def handle_data(self, data):
-        if self._tag is not None:
-            self._text.append(data)
-
-    def start(self, tag: str, attrs: dict) -> None:  # overridden
-        pass
-
-
 class SearchPage:
     def __init__(self) -> None:
         self.rows: list[tuple[str, str, str, str]] = []  # (job_id, title, href, location)
         self.total: int | None = None
 
 
-class _SearchParser(_Capture):
+class _SearchParser(TextCapture):
     def __init__(self) -> None:
         super().__init__()
         self.page = SearchPage()
@@ -266,7 +213,7 @@ class JobDetail:
         self.country: str | None = None
 
 
-class _DetailParser(_Capture):
+class _DetailParser(TextCapture):
     def __init__(self) -> None:
         super().__init__()
         self.addresses: list[dict] = []

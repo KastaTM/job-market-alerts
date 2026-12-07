@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections.abc import Callable
+from urllib.parse import urlsplit
 
 import requests
 
@@ -67,3 +69,84 @@ class HttpClient:
                             self.company_key, last_error, url, attempt, backoff)
                 self._sleep(backoff)
         raise ProviderError(f"{self.company_key}: {method} {url} failed: {last_error}")
+
+
+class RobotsPolicy:
+    """robots.txt rules for one host, with the ``*`` and ``$`` wildcards.
+
+    ``urllib.robotparser`` ignores wildcards, so a rule such as
+    ``Disallow: /*?q=`` (jobs.sap.com) would be missed. Semantics follow
+    RFC 9309: the group for our user agent if any, else ``*``; the longest
+    matching rule wins and ``Allow`` wins a tie.
+    """
+
+    def __init__(self, robots_txt: str, user_agent: str) -> None:
+        token = user_agent.split("/")[0].strip().lower()
+        groups: list[tuple[set[str], list[tuple[bool, str]]]] = []
+        agents: set[str] = set()
+        rules: list[tuple[bool, str]] = []
+        last_was_agent = False
+        for raw in robots_txt.splitlines():
+            line = raw.split("#", 1)[0].strip()
+            if ":" not in line:
+                continue
+            field, value = (part.strip() for part in line.split(":", 1))
+            field = field.lower()
+            if field == "user-agent":
+                if not last_was_agent and (agents or rules):
+                    groups.append((agents, rules))
+                    agents, rules = set(), []
+                agents.add(value.lower())
+                last_was_agent = True
+            elif field in ("allow", "disallow"):
+                last_was_agent = False
+                if value:
+                    rules.append((field == "allow", value))
+            else:
+                last_was_agent = False
+        if agents or rules:
+            groups.append((agents, rules))
+        mine = [r for a, r in groups if token in a]
+        self.rules = [rule for group in (mine or [r for a, r in groups if "*" in a]) for rule in group]
+
+    @staticmethod
+    def _matches(pattern: str, path: str) -> bool:
+        regex = re.escape(pattern).replace(r"\*", ".*")
+        if regex.endswith(r"\$"):
+            regex = regex[:-2] + "$"
+        return re.match(regex, path) is not None
+
+    def allows(self, url: str) -> bool:
+        parts = urlsplit(url)
+        path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
+        best: tuple[int, bool] | None = None
+        for allow, pattern in self.rules:
+            if self._matches(pattern, path):
+                candidate = (len(pattern), allow)
+                if best is None or candidate[0] > best[0] or (candidate[0] == best[0] and allow):
+                    best = candidate
+        return True if best is None else best[1]
+
+
+class RobotsGuard:
+    """Reads robots.txt once per host and refuses disallowed URLs."""
+
+    def __init__(self, http: HttpClient, user_agent: str = DEFAULT_USER_AGENT) -> None:
+        self.http = http
+        self.user_agent = user_agent
+        self._policies: dict[str, RobotsPolicy] = {}
+
+    def check(self, url: str) -> None:
+        parts = urlsplit(url)
+        origin = f"{parts.scheme}://{parts.netloc}"
+        if origin not in self._policies:
+            # RFC 9309: a 4xx robots.txt means "no restrictions"; 5xx is retried and then fails.
+            response = self.http.send("GET", f"{origin}/robots.txt", accept=lambda s: s < 500)
+            text = response.text if response.status_code == 200 else ""
+            self._policies[origin] = RobotsPolicy(text, self.user_agent)
+        if not self._policies[origin].allows(url):
+            raise ProviderError(f"{self.http.company_key}: robots.txt disallows {url}")
+
+    def get_text(self, url: str) -> str:
+        self.check(url)
+        return self.http.send("GET", url).text
