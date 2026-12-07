@@ -24,13 +24,12 @@ import requests
 
 from src.models import JobPosting
 from src.providers.base import JobProvider, ProviderError
+from src.providers.http import DEFAULT_USER_AGENT, HttpClient
 
 log = logging.getLogger(__name__)
 
 PAGE_SIZE = 20  # larger values are rejected with HTTP 400
 MAX_RESULTS = 2000  # Workday result window; offsets beyond it wrap around
-RETRY_STATUSES = {429, 500, 502, 503, 504}
-DEFAULT_USER_AGENT = "job-market-alerts/0.1 (personal job alert POC)"
 
 
 class WorkdayProvider(JobProvider):
@@ -58,42 +57,32 @@ class WorkdayProvider(JobProvider):
         self.facet_filter = facet_filter
         self.timeout = timeout
         self.page_delay = page_delay
-        self.max_retries = max_retries
-        self.session = session or requests.Session()
-        self.session.headers.update(
-            {
+        self.http = HttpClient(
+            company_key,
+            session=session,
+            headers={
                 "Accept": "application/json",
                 "Accept-Language": "en-US",  # stable English descriptors
                 "User-Agent": user_agent,
-            }
+            },
+            timeout=timeout,
+            max_retries=max_retries,
+            sleep=sleep,
         )
+        self.session = self.http.session
         self._sleep = sleep
-        self.request_count = 0
+
+    @property
+    def request_count(self) -> int:
+        return self.http.request_count
 
     # ------------------------------------------------------------------ HTTP
     def _request(self, method: str, url: str, json_body: dict | None = None) -> dict:
-        last_error = "unknown error"
-        for attempt in range(1, self.max_retries + 1):
-            self.request_count += 1
-            try:
-                response = self.session.request(method, url, json=json_body, timeout=self.timeout)
-            except requests.RequestException as exc:
-                last_error = f"{type(exc).__name__}: {exc}"
-            else:
-                if response.status_code == 200:
-                    try:
-                        return response.json()
-                    except ValueError as exc:
-                        raise ProviderError(f"{self.company_key}: invalid JSON from {url}") from exc
-                last_error = f"HTTP {response.status_code}"
-                if response.status_code not in RETRY_STATUSES:
-                    break
-            if attempt < self.max_retries:
-                backoff = 2 ** (attempt - 1)
-                log.warning("%s: %s on %s (attempt %d), retrying in %ss",
-                            self.company_key, last_error, url, attempt, backoff)
-                self._sleep(backoff)
-        raise ProviderError(f"{self.company_key}: {method} {url} failed: {last_error}")
+        response = self.http.send(method, url, json_body)
+        try:
+            return response.json()
+        except ValueError as exc:
+            raise ProviderError(f"{self.company_key}: invalid JSON from {url}") from exc
 
     def _search(self, offset: int, applied_facets: dict) -> dict:
         body = {"appliedFacets": applied_facets, "limit": PAGE_SIZE, "offset": offset, "searchText": ""}

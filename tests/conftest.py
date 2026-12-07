@@ -16,10 +16,11 @@ def load_fixture(name: str) -> dict:
 
 
 class FakeResponse:
-    def __init__(self, status_code: int = 200, payload=None, reason: str = ""):
+    def __init__(self, status_code: int = 200, payload=None, reason: str = "", text: str = ""):
         self.status_code = status_code
         self._payload = payload
         self.reason = reason
+        self.text = text
 
     def json(self):
         if self._payload is None:

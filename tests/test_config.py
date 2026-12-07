@@ -1,7 +1,11 @@
 """Sanity checks on the shipped configuration (no network)."""
 
+import pytest
+
 from src.filters import FilterSet
 from src.pipeline import build_provider, load_yaml
+from src.providers.successfactors import SuccessFactorsProvider
+from src.providers.workday import WorkdayProvider
 from tests.conftest import ROOT
 
 CFG = load_yaml(ROOT / "config" / "companies.yaml")
@@ -12,17 +16,32 @@ def test_companies_are_complete_and_unique():
     keys = [c["key"] for c in companies]
     assert len(keys) == len(set(keys))
     for c in companies:
-        assert {"key", "name", "provider", "host", "tenant", "site"} <= c.keys(), c["key"]
-        assert c["host"].split(".")[0] == c["tenant"], c["key"]
-        assert c["host"].endswith(".myworkdayjobs.com"), c["key"]
-        if "facet_filter" in c:
-            assert c["facet_filter"]["parameter"] and c["facet_filter"]["values"], c["key"]
+        assert c["provider"] in ("workday", "successfactors"), c["key"]
+        if c["provider"] == "workday":
+            assert {"key", "name", "host", "tenant", "site"} <= c.keys(), c["key"]
+            assert c["host"].split(".")[0] == c["tenant"], c["key"]
+            assert c["host"].endswith(".myworkdayjobs.com"), c["key"]
+            if "facet_filter" in c:
+                assert c["facet_filter"]["parameter"] and c["facet_filter"]["values"], c["key"]
+        else:
+            assert {"key", "name", "base_url"} <= c.keys(), c["key"]
+            assert c["base_url"].startswith("https://") and "/search" not in c["base_url"], c["key"]
 
 
 def test_every_company_builds_a_provider():
     for c in CFG["companies"]:
         provider = build_provider(c, CFG.get("defaults", {}))
-        assert provider.api_base == f"https://{c['host']}/wday/cxs/{c['tenant']}/{c['site']}"
+        if c["provider"] == "workday":
+            assert isinstance(provider, WorkdayProvider)
+            assert provider.api_base == f"https://{c['host']}/wday/cxs/{c['tenant']}/{c['site']}"
+        else:
+            assert isinstance(provider, SuccessFactorsProvider)
+            assert provider.search_url(0) == f"{c['base_url'].rstrip('/')}/search/?q=&startrow=0"
+
+
+def test_unknown_provider_is_rejected():
+    with pytest.raises(ValueError, match="unsupported provider"):
+        build_provider({"key": "x", "name": "X", "provider": "taleo"}, {})
 
 
 def test_filters_load():

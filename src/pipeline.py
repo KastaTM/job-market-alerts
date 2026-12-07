@@ -14,6 +14,7 @@ from src.database import JobStore, row_to_posting
 from src.filters import FilterSet
 from src.notifier import NotificationError, TelegramNotifier
 from src.providers.base import JobProvider, ProviderError
+from src.providers.successfactors import SuccessFactorsProvider
 from src.providers.workday import WorkdayProvider
 
 log = logging.getLogger(__name__)
@@ -62,19 +63,25 @@ def load_yaml(path: Path) -> dict:
 
 
 def build_provider(company: dict, defaults: dict) -> JobProvider:
-    if company.get("provider") != "workday":
-        raise ValueError(f"{company.get('key')}: unsupported provider {company.get('provider')!r}")
-    return WorkdayProvider(
-        company_key=company["key"],
-        company_name=company["name"],
-        host=company["host"],
-        tenant=company["tenant"],
-        site=company["site"],
-        facet_filter=company.get("facet_filter"),
-        timeout=defaults.get("timeout_seconds", 20),
-        page_delay=defaults.get("page_delay_seconds", 0.5),
-        max_retries=defaults.get("max_retries", 3),
-    )
+    common = {
+        "company_key": company["key"],
+        "company_name": company["name"],
+        "timeout": defaults.get("timeout_seconds", 20),
+        "page_delay": defaults.get("page_delay_seconds", 0.5),
+        "max_retries": defaults.get("max_retries", 3),
+    }
+    provider = company.get("provider")
+    if provider == "workday":
+        return WorkdayProvider(
+            host=company["host"],
+            tenant=company["tenant"],
+            site=company["site"],
+            facet_filter=company.get("facet_filter"),
+            **common,
+        )
+    if provider == "successfactors":
+        return SuccessFactorsProvider(base_url=company["base_url"], **common)
+    raise ValueError(f"{company.get('key')}: unsupported provider {provider!r}")
 
 
 class Pipeline:

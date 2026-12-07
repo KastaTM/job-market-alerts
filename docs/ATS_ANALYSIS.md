@@ -1,6 +1,8 @@
 # Análisis de viabilidad: otros ATS además de Workday
 
-Fecha: 7 de diciembre de 2026. Documento de análisis: **no se ha implementado ni activado nada**. `config/companies.yaml` y el código no cambian con este documento.
+Fecha: 7 de diciembre de 2026.
+
+> **Actualización (tarde del 7 de diciembre):** el adaptador de SuccessFactors y Amadeus ya están implementados. Al comprobar portal por portal, 11 de las 16 empresas CSB funcionan y 5 no. El detalle está en la sección 6, que corrige la tabla 2.1 donde difieren.
 
 ## 0. Resumen
 
@@ -153,6 +155,46 @@ Un módulo de unas 200 líneas más los tests, similar a `workday.py`. Lo que m�
 
 ## 5. Estado
 
-- **Implementado:** nada. Este documento es solo análisis.
+- **Implementado:** ver la sección 6.
 - **Verificado:** las plataformas marcadas con V en la sección 2; el contrato CSB en Esteve y Alstom (listado, sitemap, microdata, robots); la API de SmartRecruiters de SAP; el CXS de Amadeus.
 - **Pendiente:** confirmar las 9 empresas CSB de nivel U, Vueling y las de nivel T; identificar las 19 sin plataforma conocida.
+
+## 6. Implementación y verificación portal a portal (7 de diciembre, tarde)
+
+Con el navegador integrado se ha consultado cada portal: `robots.txt`, la primera página de `/search/` y la primera oferta. Son unas 4 peticiones por portal.
+
+### 6.1 Compatibles: 11 empresas, añadidas a `config/companies.yaml`
+
+| Empresa | Ofertas (aprox.) | Plantilla | Microdata de la oferta |
+|---|---|---|---|
+| Alstom | 1750 | tabla | `streetAddress` ("Cairo, EG") y fecha |
+| Esteve | 10 | tarjetas | localidad, país y fecha |
+| Schindler | 915 | tabla | localidad, país y fecha |
+| Boehringer Ingelheim | 640 | tarjetas | localidad, país y fecha |
+| Indra | 600 | tabla (en español) | localidad, país y fecha |
+| adidas | 920 | tabla, 50 por página | solo título: **sin fecha ni dirección**. La ubicación sale del listado |
+| MAPFRE | 90 | tabla (en español) | localidad, país y fecha |
+| Telefónica | 180 | tabla, 15 por página | `streetAddress` es solo "ES". La ciudad sale del listado |
+| Técnicas Reunidas | 110 | tabla | `streetAddress` es solo "ES". La ciudad sale del listado |
+| Exolum | 7 | tarjetas | localidad, país y fecha |
+| Atos / Eviden | 430 | tabla, 50 por página | `streetAddress` y fecha |
+
+Como algunos portales solo ponen el país en la microdata, el adaptador une las ubicaciones del listado y las del detalle.
+
+### 6.2 No compatibles con el adaptador
+
+| Empresa | Motivo |
+|---|---|
+| Moeve, BMW, BASF | Usan la plantilla "Unify": `/search/` devuelve la página sin ofertas y el navegador las carga desde `/services/`, que `robots.txt` prohíbe. La página de la oferta tampoco trae microdata (Moeve). Su `sitemap.xml` lista las URLs, pero sin título ni ubicación, y el título solo se ve ejecutando JavaScript. |
+| SEAT / CUPRA | `jobs.volkswagen-group.com/SEAT/search/` no trae resultados en el HTML. Solo enlaza el RSS de `/services/`, que también está prohibido. |
+| Zurich | El navegador integrado no pudo abrir careers.zurich.com, ni siquiera con permiso. Queda sin verificar. |
+
+### 6.3 Coste por ejecución
+
+Las 11 empresas suman unas 210 páginas de listado al día, con 0,5 s de pausa entre páginas del mismo portal. A eso se suma una petición de detalle por cada oferta cuyo título encaja y que todavía no está guardada. SuccessFactors no tiene filtro de país en servidor, así que las ofertas de títulos relevantes de otros países se vuelven a consultar cada día; en Alstom son unas 20. Debería añadir unos 5 o 6 minutos a la ejecución, lejos del límite de 30 minutos de la tarea programada. La duración real queda por medir.
+
+### 6.4 Estado
+
+- **Implementado:** `src/providers/successfactors.py`, `src/providers/http.py` (reintentos comunes, también para Workday), la rama en `build_provider`, 28 tests nuevos con extractos reales de Alstom y Esteve (`tests/fixtures/successfactors/`), Amadeus y las 11 empresas en la configuración.
+- **Verificado:** el contrato de cada portal de la tabla 6.1 desde el navegador; los tests (138 en verde).
+- **Pendiente:** la primera ejecución real desde el PC (`dry-run` y después `bootstrap` de las 12 empresas nuevas), y medir la duración.

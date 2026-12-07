@@ -13,8 +13,10 @@ Ordenado por impacto. Nada de esto es necesario para validar la POC.
 6. **Títulos en otros idiomas.** Activar equivalentes en español, portugués y alemán ("Analista de Datos", "Analista de Dados", "Datenwissenschaftler"…). Ya están comentados en `filters.yaml`.
 7. **Alias de ubicación adicionales.** Por ejemplo "Taufkirchen / Ottobrunn" (zona de Múnich en Airbus), "Sant Cugat", "Las Rozas" o "Alcobendas" (área metropolitana de Madrid), si interesan.
 8. **Exclusión "Beca".** Airbus publica becas con títulos como "#BECA AHE - Technical Data Engineer" que hoy pasan el filtro de título.
-9. **Nuevos proveedores.** Ver `docs/ATS_ANALYSIS.md`. Orden propuesto: Amadeus (Workday, solo configuración), adaptador SuccessFactors CSB (hasta 16 empresas), SmartRecruiters (SAP), Teamtailor (Vueling).
+9. **Nuevos proveedores.** Ver `docs/ATS_ANALYSIS.md`. Ya están hechos Amadeus y el adaptador de SuccessFactors (11 empresas). Siguientes: SmartRecruiters (SAP) y Teamtailor (Vueling). Moeve, BMW, BASF y SEAT/CUPRA usan la plantilla "Unify" de SuccessFactors, cuyos datos solo salen de `/services/` (prohibido por `robots.txt`); quedan fuera salvo que publiquen otra vía.
 10. **Roche.** Filtrar en servidor con la faceta `locations` (ciudades) si su volumen crece hacia las 2000 ofertas. Hoy se recorre entera (unas 60 peticiones).
+
+10b. **Menos peticiones en SuccessFactors.** Alstom (unas 70 páginas al día) admite filtros de ubicación en la URL de búsqueda en algunos sitios. Se podrían usar donde estén verificados. Otra opción: no pedir el detalle de ofertas cuya ubicación del listado ya descarta el filtro.
 
 ## Calidad de las alertas
 11. **Resumen diario agrupado** como alternativa a un mensaje por oferta cuando haya muchas novedades.

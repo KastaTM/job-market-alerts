@@ -1,20 +1,22 @@
 # Job Market Alerts (POC)
 
-Consulta cada día los portales de empleo corporativos en Workday de 32 entradas que cubren las 33 empresas pedidas (DWS va dentro de Deutsche Bank; lista en `config/companies.yaml`), filtra las ofertas por puesto y ubicación y avisa por Telegram de las nuevas. Guarda el estado en SQLite.
+Consulta cada día los portales de empleo corporativos de 44 entradas (lista en `config/companies.yaml`): 33 en Workday, que cubren 34 empresas porque DWS va dentro de Deutsche Bank, y 11 en SAP SuccessFactors. Filtra las ofertas por puesto y ubicación y avisa por Telegram de las nuevas. Guarda el estado en SQLite.
 
 > **Dónde se ejecuta:** cada día a las 19:30 (configurable) en un ordenador con Windows (Programador de tareas). Workday responde `HTTP 429` a las peticiones que llegan desde GitHub Actions (ver `docs/VALIDATION_REPORT.md`, sección 6), así que el cron de GitHub está desactivado. El workflow se conserva para ejecuciones manuales o para un runner propio.
 
 ```
-Workday CXS API ──► listado (paginado) ──► filtro de título ──► detalle solo de candidatas
+Workday CXS API / SuccessFactors HTML ──► listado (paginado) ──► filtro de título ──► detalle solo de candidatas
       ──► filtro de ubicación ──► SQLite (deduplicación + histórico) ──► Telegram
 ```
 
 ## Estructura
 
 ```
-config/companies.yaml   empresas: host, tenant, site y filtro de facetas de Workday
+config/companies.yaml   empresas: proveedor y datos del portal (Workday: host, tenant, site, facetas; SuccessFactors: base_url)
 config/filters.yaml     puestos, ubicaciones (con alias), exclusiones y overrides por empresa
-src/providers/workday.py  adaptador único para cualquier portal Workday
+src/providers/workday.py         adaptador para cualquier portal Workday (API JSON pública)
+src/providers/successfactors.py  adaptador para portales SuccessFactors con resultados en HTML
+src/providers/http.py            timeouts y reintentos comunes
 src/filters.py          filtros sin distinguir mayúsculas ni acentos, por palabra completa
 src/database.py         SQLite: identidad (empresa, requisición), estados de notificación
 src/notifier.py         Telegram Bot API
@@ -132,10 +134,19 @@ Para ver el estado: `git fetch origin job-state && git show origin/job-state:job
 3. Si `total` es 2000 o más, configura `facet_filter`. Busca en `facets` cómo se llama la faceta de país en ese tenant.
 4. Añade el bloque a `config/companies.yaml`. La primera ejecución de esa empresa se guarda como `baseline` y no genera avisos.
 
-Las empresas que no usen Workday necesitarán otro proveedor que implemente `JobProvider` (`list_postings` y `enrich`) y una línea en `build_provider`.
+## Añadir una empresa con SAP SuccessFactors
+
+Sirve para portales cuya búsqueda devuelve los resultados en el HTML. Suelen tener URLs de oferta con la forma `/job/<texto>/<número>/`.
+
+1. Abre `https://<portal>/search/?q=&startrow=0`. Debe mostrar ofertas y un contador ("Results 1 – 25 of 600" o "Showing 1 to 7 of 7 Jobs").
+2. Comprueba que `robots.txt` no bloquea `/search/` ni `/job/`.
+3. Si la página de búsqueda no trae ofertas en el HTML porque las pinta el navegador (Moeve, BMW, BASF, SEAT), el adaptador no sirve. Esos portales sacan los datos de `/services/`, que su `robots.txt` prohíbe.
+4. Añade un bloque con `provider: successfactors` y `base_url`. Prueba primero con `python main.py --mode dry-run --companies <clave>` y después ejecuta `bootstrap` con esa clave.
+
+Otros ATS necesitarán un proveedor que implemente `JobProvider` (`list_postings` y `enrich`) y una rama en `build_provider`. Ver `docs/ATS_ANALYSIS.md`.
 
 ## Base de datos
 
-Tabla `jobs`. La clave primaria es `(company_key, job_id)`, donde `job_id` es la requisición de Workday (`jobReqId`). Guarda título, ubicaciones (JSON), país, fecha de publicación, URL, `first_seen_at`, `last_seen_at`, `notification_status` (`baseline` | `pending` | `sent` | `failed`), número de intentos, último error y `notified_at`. Las ofertas que desaparecen del portal se quedan en la tabla como histórico.
+Tabla `jobs`. La clave primaria es `(company_key, job_id)`, donde `job_id` es la requisición de Workday (`jobReqId`) o el número de la URL de la oferta en SuccessFactors. Guarda título, ubicaciones (JSON), país, fecha de publicación, URL, `first_seen_at`, `last_seen_at`, `notification_status` (`baseline` | `pending` | `sent` | `failed`), número de intentos, último error y `notified_at`. Las ofertas que desaparecen del portal se quedan en la tabla como histórico.
 
 La tabla `bootstrapped_companies` registra qué empresas ya tienen la línea base.

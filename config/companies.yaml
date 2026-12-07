@@ -1,5 +1,6 @@
-# Companies to monitor. Every Workday career site is described by data only:
+# Companies to monitor. Every career site is described by data only:
 # adding a company = adding a block here (no code changes).
+# Two providers: "workday" and "successfactors" (see the bottom of this file).
 #
 # How to find host / tenant / site: open the company's job search page; the URL
 # looks like https://{host}/{lang}/{site}, and the API lives at
@@ -369,3 +370,89 @@ companies:
     facet_filter:
       parameter: locationCountry
       values: *target_countries
+
+  - key: amadeus
+    name: Amadeus
+    provider: workday
+    enabled: true
+    host: amadeus.wd502.myworkdayjobs.com
+    tenant: amadeus
+    site: jobs
+    facet_filter:
+      parameter: locationCountry
+      values: *target_countries
+
+# ---------------------------------------------------------------------------
+# SAP SuccessFactors career sites (Career Site Builder with server-rendered
+# results). base_url is the site root; the adapter reads {base_url}/search/
+# and the job pages, honours robots.txt and never uses /services/.
+# There is no server-side country filter: every page is listed and the
+# location filter is applied locally. Verified 2026-12-07 (docs/ATS_ANALYSIS.md).
+# Not compatible (results rendered in the browser from /services/, which
+# robots.txt disallows): Moeve, BMW, BASF, SEAT/CUPRA.
+
+  - key: alstom
+    name: Alstom
+    provider: successfactors
+    enabled: true
+    base_url: https://jobsearch.alstom.com     # ~1750 postings, ~70 pages
+
+  - key: esteve
+    name: Esteve
+    provider: successfactors
+    enabled: true
+    base_url: https://careers.esteve.com
+
+  - key: schindler
+    name: Schindler
+    provider: successfactors
+    enabled: true
+    base_url: https://job.schindler.com        # ~900 postings
+
+  - key: boehringer
+    name: Boehringer Ingelheim
+    provider: successfactors
+    enabled: true
+    base_url: https://jobs.boehringer-ingelheim.com
+
+  - key: indra
+    name: Indra
+    provider: successfactors
+    enabled: true
+    base_url: https://careers.indragroup.com
+
+  - key: adidas
+    name: adidas
+    provider: successfactors
+    enabled: true
+    base_url: https://jobs.adidas-group.com    # job pages have no date/address microdata
+
+  - key: mapfre
+    name: MAPFRE
+    provider: successfactors
+    enabled: true
+    base_url: https://jobs.mapfre.com
+
+  - key: telefonica
+    name: Telefónica
+    provider: successfactors
+    enabled: true
+    base_url: https://jobs.telefonica.com
+
+  - key: tecnicasreunidas
+    name: Técnicas Reunidas
+    provider: successfactors
+    enabled: true
+    base_url: https://careers.tecnicasreunidas.es
+
+  - key: exolum
+    name: Exolum
+    provider: successfactors
+    enabled: true
+    base_url: https://jobs.exolum.com
+
+  - key: atos
+    name: Atos / Eviden
+    provider: successfactors
+    enabled: true
+    base_url: https://jobs.atos.net
