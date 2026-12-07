@@ -28,7 +28,7 @@ def load_env_file(path: Path) -> None:
     """Load KEY=VALUE lines from a local .env file. Real environment variables win."""
     if not path.exists():
         return
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
