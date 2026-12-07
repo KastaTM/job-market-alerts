@@ -199,3 +199,23 @@ def test_bullet_fields_that_are_not_requisitions_do_not_merge_postings():
 def test_id_hints(path, expected):
     from src.providers.workday import _id_hints
     assert _id_hints(path, [])[:len(expected)] == expected
+
+
+def test_listing_without_locations_text_like_mango():
+    # Real Mango listing (2026-12-07): no locationsText; bulletFields are city/region/contract.
+    listing = {"total": 1, "jobPostings": [{
+        "title": "Senior Data Scientist", "timeType": "Full time",
+        "externalPath": "/job/Palau-solit-i-Plegamans-Catalonia-Spain/Senior-Data-Scientist_JR140170",
+        "bulletFields": ["PALAU SOLITÀ I PLEGAMANS", "Barcelona", "Permanent"]}]}
+    detail = {"jobPostingInfo": {"title": "Senior Data Scientist", "jobReqId": "JR140170",
+              "location": "Palau-solità i Plegamans, Catalonia, Spain", "startDate": "2026-09-09",
+              "country": {"descriptor": "Spain"},
+              "externalUrl": "https://mango.wd3.myworkdayjobs.com/Mango_Work_Your_Passion/job/x_JR140170"}}
+    provider, _ = make_provider(lambda m, u, b: FakeResponse(200, detail if m == "GET" else listing),
+                                company_key="mango")
+    listed = provider.list_postings()[0]
+    assert listed.locations == ()
+    assert listed.extra["id_hints"][0] == "JR140170"
+    detailed = provider.enrich(listed)
+    assert detailed.job_id == "JR140170"
+    assert detailed.locations == ("Palau-solità i Plegamans, Catalonia, Spain",)

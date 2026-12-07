@@ -123,17 +123,26 @@ Notas:
 
 En Ferrovial, `bulletFields[0]` es el nombre del centro ("Ferrovial Headquarters"), no la requisición. El adaptador usaba ese campo como identidad en el listado y habría fusionado todas las ofertas de Ferrovial en una. Corregido: la identidad dentro de una ejecución es el `externalPath`, que es único, y la identidad almacenada sigue siendo `jobReqId`, tomado del detalle. Para reconocer ofertas ya guardadas sin pedir su detalle se usan "pistas" de ID: el sufijo del path, el sufijo sin `-N` y `bulletFields[0]`. Lo cubren tests con el caso real de Ferrovial.
 
-### 6.3 Sin Workday (no se pueden monitorizar con el adaptador actual)
+### 6.3 Corrección: cinco empresas que sí usan Workday
+
+En la primera pasada se dieron por "portal propio" cinco empresas sin buscar su tenant Workday. El usuario aportó las URLs y se verificaron en directo:
+
+| Empresa | Host | Site | Ofertas | Faceta de país |
+|---|---|---|---|---|
+| Iberdrola | `iberdrola.wd3` | `Iberdrola` | 215 | `locationCountry` (incluye ScottishPower y Avangrid) |
+| Mango | `mango.wd3` | `Mango_Work_Your_Passion` | 1444 | `locationCountry` |
+| Visa | `visa.wd5` | `Visa` | 956 | `locationCountry` |
+| Enagás | `enagas.wd3` | `Portal_Externo` | 36 | — (no tiene) |
+| ACCIONA | `acciona.wd3` | `ACCIONA_Employment_Channel` | 556 | `Country` (nivel superior) |
+
+Detalle de contrato nuevo: **el listado de Mango no trae `locationsText`**, y sus `bulletFields` son ciudad, región y tipo de contrato. Funciona porque el filtro de título va primero y las ubicaciones salen del detalle. Hay un test con el caso real. Lección: antes de dar una empresa por "sin Workday", comprobar si existe `{empresa}.wdN.myworkdayjobs.com`.
+
+### 6.4 Sin Workday encontrado
 
 | Empresa | Qué se encontró |
 |---|---|
-| Iberdrola | "Canal de Empleo" propio |
 | Almirall | careers.almirall.com, con URLs `/job/<slug>/<id>` del formato de SAP SuccessFactors |
-| Mango | Portal de empleo propio |
-| El Corte Inglés | empleo.elcorteingles.es, portal propio |
+| El Corte Inglés | empleo.elcorteingles.es |
 | NN Group | Un portal por país (nn-careers.com, nnespana.es…). El global mostraba 0 vacantes |
-| Visa | SmartRecruiters / corporate.visa.com |
-| Enagás | Portal de empleo propio |
-| ACCIONA | "Canal Empleo" propio (employmentchannel.acciona.com) |
 
-La plataforma exacta de los portales "propios" no se ha identificado; para cada uno haría falta un proveedor nuevo.
+Que no se haya encontrado no garantiza que no exista un tenant Workday, como mostraron los cinco casos anteriores.
