@@ -2,7 +2,7 @@
 
 Consulta cada día los portales de empleo corporativos en Workday de 32 entradas que cubren las 33 empresas pedidas (DWS va dentro de Deutsche Bank; lista en `config/companies.yaml`), filtra las ofertas por puesto y ubicación y avisa por Telegram de las nuevas. Guarda el estado en SQLite.
 
-> **Dónde se ejecuta:** cada día a las 21:30 en un ordenador con Windows (Programador de tareas). Workday responde `HTTP 429` a las peticiones que llegan desde GitHub Actions (ver `docs/VALIDATION_REPORT.md`, sección 6), así que el cron de GitHub está desactivado. El workflow se conserva para ejecuciones manuales o para un runner propio.
+> **Dónde se ejecuta:** cada día a las 19:30 (configurable) en un ordenador con Windows (Programador de tareas). Workday responde `HTTP 429` a las peticiones que llegan desde GitHub Actions (ver `docs/VALIDATION_REPORT.md`, sección 6), así que el cron de GitHub está desactivado. El workflow se conserva para ejecuciones manuales o para un runner propio.
 
 ```
 Workday CXS API ──► listado (paginado) ──► filtro de título ──► detalle solo de candidatas
@@ -86,9 +86,10 @@ powershell -ExecutionPolicy Bypass -File scripts\register_task.ps1
 
 Antes de `--test-notification`, rellena en `.env` las dos variables de Telegram (ver la sección siguiente).
 
-La tarea `JobMarketAlerts` ejecuta `scripts\run_monitor.cmd` todos los días a las 21:30, en la hora local de Windows, así que el cambio de horario de verano e invierno no requiere nada. **El ordenador tiene que estar encendido y con tu sesión de Windows iniciada.** La tarea se lanza en tu propio PC; no hay nada ejecutándose en la nube.
-- Si a las 21:30 el PC está apagado o suspendido, la ejecución se hace en cuanto vuelva a estar disponible (`StartWhenAvailable`). No se pierde el día, solo se retrasa.
-- Con `register_task.ps1 -WakeToRun`, Windows despierta el PC de la suspensión a las 21:30. Un PC apagado no se puede despertar.
+La tarea `JobMarketAlerts` ejecuta `scripts\run_monitor.cmd` todos los días a las 19:30 (otra hora: `register_task.ps1 -At "21:30"`), en la hora local de Windows, así que el cambio de horario de verano e invierno no requiere nada. **El ordenador tiene que estar encendido y con tu sesión de Windows iniciada.** La tarea se lanza en tu propio PC; no hay nada ejecutándose en la nube.
+- Si a la hora programada el PC está apagado o suspendido, la ejecución se hace en cuanto vuelva a estar disponible (`StartWhenAvailable`). No se pierde el día, solo se retrasa.
+- Si el PC pasa uno o varios días apagado, al encenderlo se hace una sola ejecución que compara todas las ofertas publicadas con las ya guardadas, así que avisa de todo lo nuevo de esos días. Excepción: una oferta publicada y retirada mientras el PC estaba apagado no se detecta. Como mucho se envían 25 avisos por ejecución; el resto llega en la siguiente.
+- Con `register_task.ps1 -WakeToRun`, Windows despierta el PC de la suspensión a la hora programada. Un PC apagado no se puede despertar.
 - Necesita red: si no hay conexión, espera a que la haya.
 
 - **Logs:** `logs\monitor.log` (ignorado por git).

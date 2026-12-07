@@ -1,13 +1,14 @@
-# Registers the daily 21:30 Windows scheduled task that runs scripts\run_monitor.cmd.
+# Registers the daily Windows scheduled task (default 19:30) that runs scripts\run_monitor.cmd.
 # Run once from the project folder:  powershell -ExecutionPolicy Bypass -File scripts\register_task.ps1
-# Wake a sleeping PC at 21:30 as well: add -WakeToRun (it cannot wake a PC that is shut down).
+# Another time: add -At "21:30". Running it again replaces the existing task.
+# Wake a sleeping PC at that time as well: add -WakeToRun (it cannot wake a PC that is shut down).
 # Remove it with:                     Unregister-ScheduledTask -TaskName JobMarketAlerts
 
-param([switch]$WakeToRun)
+param([string]$At = "19:30", [switch]$WakeToRun)
 
 $root = Split-Path -Parent $PSScriptRoot
 $action = New-ScheduledTaskAction -Execute (Join-Path $root "scripts\run_monitor.cmd") -WorkingDirectory $root
-$trigger = New-ScheduledTaskTrigger -Daily -At "21:30"
+$trigger = New-ScheduledTaskTrigger -Daily -At $At
 $settings = New-ScheduledTaskSettingsSet `
     -StartWhenAvailable `
     -RunOnlyIfNetworkAvailable `
