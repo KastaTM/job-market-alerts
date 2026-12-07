@@ -1,0 +1,79 @@
+import pytest
+
+from src.filters import FilterSet, JobFilter, normalize
+from src.models import JobPosting
+from src.pipeline import load_yaml
+from tests.conftest import ROOT
+
+
+@pytest.fixture(scope="module")
+def flt() -> JobFilter:
+    return FilterSet.load(ROOT / "config" / "filters.yaml").default
+
+
+def posting(title, *locations):
+    return JobPosting(company_key="c", company="C", job_id="1", title=title, locations=locations, url="u")
+
+
+def test_normalize_strips_case_accents_and_spaces():
+    assert normalize("  Científico   de DATOS ") == "cientifico de datos"
+
+
+@pytest.mark.parametrize("title", [
+    "Data Scientist", "Senior DATA SCIENTIST AI", "Machine Learning Engineer (MLOps & AI Integration)",
+    "Lead mlops platform", "Business Intelligence Developer", "Senior AI Engineer",
+    "Head of Artificial Intelligence", "Analytics Engineer II", "Data Governance Manager",
+])
+def test_role_matches(flt, title):
+    assert flt.title_matches(title)
+
+
+@pytest.mark.parametrize("title", [
+    "Software Engineer", "Payroll Administrator", "ML Engineer, Model Development (m/f)",
+    "Database Administrator",  # 'data' alone is not a role
+])
+def test_role_does_not_match(flt, title):
+    assert not flt.title_matches(title)
+
+
+@pytest.mark.parametrize("title", [
+    "Werkstudent Data Engineer (d/m/w)", "Working Student - Data Analyst",
+    "Data Scientist Internship", "Data Analyst Intern", "Data Protection Data Analyst",
+    "STAGE 2027 - Data Scientist", "Discover Programme - Data Engineer", "XPLORER Data Analyst",
+])
+def test_exclusions(flt, title):
+    assert not flt.title_matches(title)
+
+
+def test_exclusion_is_whole_word(flt):
+    assert flt.title_matches("Data Analyst - Internal Audit")
+    assert flt.title_matches("Data Engineer, International Markets")
+
+
+@pytest.mark.parametrize("location", [
+    "28050, MADRID, Madrid", "Campus Repsol-Madrid", "Getafe Area", "Lisbon (Airbus Portugal)",
+    "Hamburg - Finkenwerder", "United Kingdom - London", "Basel", "München", "Delegacion Barcelona-Barcelona",
+])
+def test_location_aliases(flt, location):
+    assert flt.location_matches((location,))
+
+
+@pytest.mark.parametrize("location", ["Toulouse Area", "Bangalore Area", "Taufkirchen / Ottobrunn", "6 Locations"])
+def test_location_rejected(flt, location):
+    assert not flt.location_matches((location,))
+
+
+def test_any_location_is_enough(flt):
+    assert flt.is_relevant(posting("Data Scientist", "Toulouse Area", "Getafe"))
+    assert not flt.is_relevant(posting("Data Scientist", "Toulouse Area"))
+
+
+def test_company_override_replaces_only_given_keys():
+    cfg = load_yaml(ROOT / "config" / "filters.yaml")
+    cfg["company_overrides"] = {"airbus": {"locations": {"Toulouse": ["Toulouse"]}}}
+    filters = FilterSet(cfg)
+    airbus, other = filters.for_company("airbus"), filters.for_company("bbva")
+    assert airbus.is_relevant(posting("Data Scientist", "Toulouse Area"))
+    assert not airbus.is_relevant(posting("Data Scientist", "Madrid"))
+    assert other.is_relevant(posting("Data Scientist", "Madrid"))
+    assert not airbus.title_matches("Data Scientist Intern")  # exclusions inherited

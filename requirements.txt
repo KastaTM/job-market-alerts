@@ -1,0 +1,4 @@
+requests>=2.31,<3
+PyYAML>=6.0,<7
+pytest>=8,<10
+tzdata; sys_platform == "win32"

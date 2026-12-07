@@ -1,0 +1,84 @@
+name: Job monitor
+
+on:
+  schedule:
+    # GitHub cron is UTC. 21:30 Europe/Madrid is 19:30 UTC in summer (CEST)
+    # and 20:30 UTC in winter (CET). Both fire; the gate step lets only the
+    # right one continue (see src/schedule.py).
+    - cron: "30 19 * * *"
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Execution mode"
+        type: choice
+        options: [dry-run, monitor, bootstrap]
+        default: dry-run
+      companies:
+        description: "Comma-separated company keys (empty = all enabled)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write   # push the SQLite state to the job-state branch
+
+concurrency:
+  group: job-monitor   # never two runs touching the state at the same time
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MODE: ${{ github.event_name == 'schedule' && 'monitor' || inputs.mode }}
+      STATE_BRANCH: job-state
+      DB_PATH: data/jobs.db
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Schedule gate (21:30 Europe/Madrid, DST-aware)
+        id: gate
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          run=$(python3 -m src.schedule "$SCHEDULE")
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "event=${{ github.event_name }} schedule='$SCHEDULE' mode=$MODE run=$run"
+
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        if: steps.gate.outputs.run == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Unit tests
+        if: steps.gate.outputs.run == 'true'
+        run: python -m pytest -q
+
+      - name: Restore state
+        if: steps.gate.outputs.run == 'true'
+        run: scripts/restore_state.sh
+
+      - name: Run pipeline
+        if: steps.gate.outputs.run == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          COMPANIES: ${{ inputs.companies }}
+        run: |
+          args=(--mode "$MODE" --db "$DB_PATH")
+          if [ -n "${COMPANIES:-}" ]; then args+=(--companies "$COMPANIES"); fi
+          python main.py "${args[@]}"
+
+      # Runs even if the pipeline failed: notifications already sent must be
+      # recorded, otherwise they would be sent again on the next run.
+      - name: Save state
+        if: always() && steps.gate.outputs.run == 'true' && env.MODE != 'dry-run'
+        env:
+          STATE_MESSAGE: "state: ${{ env.MODE }} run ${{ github.run_id }}"
+        run: scripts/save_state.sh

@@ -1,0 +1,81 @@
+# Companies to monitor. Every Workday career site is described by data only:
+# adding a company = adding a block here (no code changes).
+#
+# How to find host / tenant / site: open the company's job search page; the URL
+# looks like https://{host}/{lang}/{site}, and the API lives at
+# https://{host}/wday/cxs/{tenant}/{site}/jobs (tenant = first label of host).
+#
+# facet_filter (optional) narrows the server-side query. It is REQUIRED when a
+# site has 2000+ postings (Workday only serves the first 2000 results).
+# Facet names differ per tenant (verified 2026-12-07, see docs/P0_source_discovery.md).
+
+defaults:
+  timeout_seconds: 20
+  page_delay_seconds: 0.5   # pause between requests to the same portal
+  max_retries: 3
+
+# Country names as Workday shows them with Accept-Language: en-US.
+target_countries: &target_countries
+  - Spain
+  - Germany
+  - United Kingdom
+  - Belgium
+  - Netherlands
+  - Portugal
+  - Ireland
+  - Switzerland
+
+companies:
+  - key: airbus
+    name: Airbus
+    provider: workday
+    enabled: true
+    host: ag.wd3.myworkdayjobs.com
+    tenant: ag
+    site: Airbus
+    facet_filter:            # >2000 postings worldwide: country filter is mandatory
+      parameter: locationCountry
+      values: *target_countries
+
+  - key: bbva
+    name: BBVA
+    provider: workday
+    enabled: true
+    host: bbva.wd3.myworkdayjobs.com
+    tenant: bbva
+    site: BBVA
+    facet_filter:
+      parameter: locationCountry
+      values: *target_countries
+
+  - key: repsol
+    name: Repsol
+    provider: workday
+    enabled: true
+    host: repsol.wd3.myworkdayjobs.com
+    tenant: repsol
+    site: Repsol
+    facet_filter:
+      parameter: Country      # Repsol names this facet differently
+      values: *target_countries
+
+  - key: roche
+    name: Roche
+    provider: workday
+    enabled: true
+    host: roche.wd3.myworkdayjobs.com
+    tenant: roche
+    site: roche-ext
+    # Roche's location facet mixes cities and countries, so no facet filter:
+    # the full list (~1200 postings, ~60 requests) is scanned and filtered locally.
+
+  - key: bp
+    name: bp
+    provider: workday
+    enabled: true
+    host: bpinternational.wd3.myworkdayjobs.com
+    tenant: bpinternational
+    site: bpCareers
+    facet_filter:
+      parameter: locationCountry
+      values: *target_countries

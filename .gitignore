@@ -1,0 +1,11 @@
+# Secrets
+.env
+# Runtime state: lives in the job-state branch, never in main
+data/*.db
+data/*.db-*
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/

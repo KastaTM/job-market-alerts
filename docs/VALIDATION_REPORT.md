@@ -1,0 +1,101 @@
+# Informe de validación de la POC
+
+Fecha: 2026-12-07. Se distingue entre **implementado** (el código existe), **verificado** (se ha comprobado y se indica cómo) y **pendiente** (falta comprobarlo, con el motivo).
+
+## 1. Resumen
+
+| Fase | Estado |
+|---|---|
+| P0 Source Discovery | Verificado en directo (navegador) para las 5 empresas |
+| P1 Extracción y normalización | Implementado. Verificado con tests sobre respuestas reales capturadas y con una réplica en navegador contra los portales en directo |
+| P2 Filtros, SQLite, deduplicación, bootstrap | Implementado y verificado con tests |
+| P3 Telegram | Implementado y verificado con dobles de prueba. **Envío real pendiente** de credenciales y autorización |
+| P4 GitHub Actions | Implementado. Scripts de estado verificados contra un remoto git local. **Ejecución real pendiente** de publicar el repositorio |
+| P5 Validación | 88 tests en verde. Este informe y el backlog |
+
+## 2. Qué se ha verificado y cómo
+
+### 2.1 Contratos de los portales (en directo, 2026-12-07)
+Desde el navegador integrado, con peticiones sin cookies (`credentials: 'omit'`) a la API CXS de cada tenant. Los detalles están en `docs/P0_source_discovery.md`.
+
+### 2.2 Cadena completa de extracción y filtrado contra los portales reales
+El entorno de desarrollo no tiene salida a Internet, así que la lógica del adaptador y de los filtros se ejecutó como réplica en JavaScript dentro del navegador:
+- mismas expresiones regulares que genera `src/filters.py`, exportadas desde Python;
+- misma resolución de facetas;
+- misma paginación hasta `min(total, 2000)`;
+- mismo detalle solo para las ofertas cuyo título encaja.
+
+Resultado:
+
+| Empresa | Listadas | Duplicados en la paginación | Peticiones | Título encaja | **Relevantes** |
+|---|---|---|---|---|---|
+| Airbus (8 países) | 1065 | 0 | 69 | 14 | **7** |
+| BBVA (8 países) | 34 | 0 | 4 | 1 | **1** |
+| Repsol (8 países) | 26 | 0 | 3 | 0 | 0 |
+| Roche (sin faceta) | 1198 | 0 | 79 | 19 | **6** |
+| bp (8 países) | 35 | 0 | 3 | 0 | 0 |
+
+Ofertas relevantes de ese día, que serían la línea base del `bootstrap`:
+- Airbus: JR10460903 Data Scientist AI (Lisboa/Coimbra) · JR10457021 Data Governance Specialist (Lisboa) · JR10446958 Procurement Data Analyst (Lisboa) · JR10403876 Data Engineer - Airline Operations Intelligence (Lisboa) · JR10451411 PMO for Aerostructures Data Governance (Lisboa) · JR10448810 A400M Fleet maintenance data analyst (Getafe) · JR10446290 Data Scientist (Lisboa).
+- BBVA: JR00119926 Talent & Culture - Data Scientist - Senior Manager / Senior Expert (Madrid).
+- Roche: 202603-107719 Senior Data Architect (Madrid) · 202607-119118 Lead AI Engineer (Madrid) · 202610-125078 Data Scientist / Engineer - DELT (Basilea) · 202606-116393 D2P Senior Data Scientist (Madrid) · 202610-126099 Senior AI Engineer - Imaging (Basilea) · 202607-119177 Data Governance & Data Management Specialist (Madrid).
+
+Con esto se cumple el criterio de "al menos dos empresas", con un mismo adaptador para todas, **a nivel de contrato y lógica**. Falta la confirmación con el propio código Python (ver 3.1).
+
+### 2.3 Tests automatizados (`python -m pytest -q`: 88 passed)
+Sin red. Usan respuestas reales capturadas en P0 (`tests/fixtures/`).
+
+| Área | Qué cubren |
+|---|---|
+| `test_workday.py` | paginación con `total` solo en la primera página; corte en 2000 aunque la API siga devolviendo páginas; facetas anidadas (Airbus) y de nivel superior (Repsol); faceta inexistente → error de contrato; detalle de los 5 tenants (requisición con guion en Roche, sufijo `-1` en bp); reintentos ante 503 y no ante 400 |
+| `test_filters.py` | mayúsculas y acentos; palabra completa ("Intern" no excluye "International"); las 8 exclusiones; alias de ubicación con los formatos reales de cada portal; overrides por empresa |
+| `test_database.py` | identidad `(empresa, requisición)`; `first_seen_at` estable; la línea base nunca se notifica; un fallo deja la oferta `pending` hasta 5 intentos; histórico al reabrir; modo de solo lectura que no escribe ni crea el fichero |
+| `test_notifier.py` | formato del mensaje del brief; escape HTML; reintento ante 429; el token nunca aparece en los errores |
+| `test_pipeline.py` | el bootstrap no notifica; una oferta nueva se notifica una sola vez aunque se ejecute varias veces; reintento tras un fallo de envío; sin credenciales los avisos siguen pendientes; tope de avisos por ejecución; el dry-run no cambia nada; el fallo de una empresa no afecta a las demás; una empresa nueva no inunda de avisos; solo se pide el detalle de candidatas no conocidas |
+| `test_schedule.py` | 21:30 en Madrid en invierno y en verano, los días de cambio de hora y con un retraso de más de 2 h del scheduler |
+
+Comprobación de que los tests detectan errores: al quitar los límites de palabra de `src/filters.py`, `test_exclusion_is_whole_word` falla como se esperaba.
+
+### 2.4 Persistencia en la rama `job-state`
+`scripts/restore_state.sh` y `scripts/save_state.sh` se ejecutaron contra un repositorio git local que hacía de `origin`, con dos clones superficiales sucesivos como en Actions:
+- sin la rama, el restore informa y no falla, y el save crea `job-state` como rama huérfana;
+- el segundo clon restaura la BD con el contenido de la primera ejecución;
+- el save añade un commit hijo; si no hay cambios, no crea commit;
+- `main` no recibe ningún commit de datos.
+
+### 2.5 Ejecución sin red
+`python main.py --mode dry-run` en un entorno sin salida a Internet: cada empresa falla de forma aislada tras 3 intentos con espera, se muestra el resumen y no se crea ninguna base de datos.
+
+## 3. Pendiente (y por qué)
+
+| # | Pendiente | Motivo | Cómo cerrarlo |
+|---|---|---|---|
+| 3.1 | Primera ejecución real del código Python contra Workday | El entorno de desarrollo no tiene red hacia los portales | Ejecutar `dry-run` en GitHub Actions o en local. Hay que confirmar que Workday acepta el `User-Agent` propio, que en el navegador no se pudo probar |
+| 3.2 | Notificación real por Telegram | Necesita token, chat id y tu autorización | Crear el bot, añadir los secrets y lanzar `monitor` tras borrar la marca `sent` de una oferta, o esperar a una oferta nueva |
+| 3.3 | Workflow en GitHub (cron, secrets, push a `job-state`) | El repositorio no está publicado | Subirlo y seguir los 5 pasos de "Puesta en marcha" del README |
+| 3.4 | Comportamiento en los días de cambio de hora en Actions | Solo probado de forma unitaria | Revisar los logs del 29/03/2027 |
+
+## 4. Criterios de aceptación
+
+| Criterio | Estado |
+|---|---|
+| Ofertas de al menos dos empresas | Verificado en directo (réplica en navegador): Airbus, BBVA y Roche con relevantes, las 5 listadas. Pendiente 3.1 |
+| Mismo adaptador Workday | Verificado: un único `WorkdayProvider`, 5 empresas solo por YAML |
+| Filtros correctos | Verificado (tests y datos reales) |
+| Almacenamiento en SQLite | Verificado (tests) |
+| Primera ejecución sin avisos masivos | Verificado (tests: bootstrap y auto-bootstrap por empresa) |
+| Oferta nueva → aviso por Telegram | Lógica verificada. Envío real pendiente (3.2) |
+| Sin duplicados en ejecuciones sucesivas | Verificado (tests) |
+| Reintentos tras un fallo de envío | Verificado (tests) |
+| Ejecución automática en Actions | Implementado. Pendiente (3.3) |
+| Estado entre ejecuciones | Scripts verificados en local. Pendiente en Actions (3.3) |
+| Sin credenciales expuestas | Verificado: `.env` ignorado, secrets por entorno, token redactado en errores (test), ningún secreto en el repositorio |
+| Documentación reproducible | README, P0, este informe y backlog |
+
+## 5. Decisiones técnicas
+- **Requests** en vez de HTTPX: ya estaba disponible y no hace falta nada asíncrono.
+- **Faceta de país en el servidor** en lugar de búsqueda por palabras clave: `searchText` de Workday es difuso (con "Machine Learning Engineer" devuelve "Payroll Administrator") y no garantiza exhaustividad. La faceta reduce el volumen (Airbus pasa de ≥2000 a 1065) y es necesaria para esquivar el tope de 2000.
+- **Detalle solo para candidatas** (título que encaja y oferta no almacenada todavía): unas 70 peticiones diarias en Airbus en lugar de más de 1000.
+- **Identidad = `jobReqId`**, no el `externalPath`, que cambia si se republica la oferta.
+- **Doble cron con puerta horaria** en lugar de un cron UTC fijo, para respetar las 21:30 de Madrid todo el año y tolerar los retrasos del scheduler.
+- **Rama `job-state` con historial**, sin force-push, para poder recuperar un estado anterior.

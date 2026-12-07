@@ -1,0 +1,109 @@
+# Job Market Alerts (POC)
+
+Consulta cada día los portales de empleo corporativos (Workday) de Airbus, BBVA, Repsol, Roche y bp, filtra las ofertas por puesto y ubicación y avisa por Telegram de las nuevas. Funciona en GitHub Actions sin coste y guarda el estado en SQLite.
+
+```
+Workday CXS API ──► listado (paginado) ──► filtro de título ──► detalle solo de candidatas
+      ──► filtro de ubicación ──► SQLite (deduplicación + histórico) ──► Telegram
+```
+
+## Estructura
+
+```
+config/companies.yaml   empresas: host, tenant, site y filtro de facetas de Workday
+config/filters.yaml     puestos, ubicaciones (con alias), exclusiones y overrides por empresa
+src/providers/workday.py  adaptador único para cualquier portal Workday
+src/filters.py          filtros sin distinguir mayúsculas ni acentos, por palabra completa
+src/database.py         SQLite: identidad (empresa, requisición), estados de notificación
+src/notifier.py         Telegram Bot API
+src/pipeline.py         orquestación y modos de ejecución
+src/schedule.py         puerta horaria de 21:30 Europe/Madrid (horario de verano/invierno)
+scripts/*_state.sh      restaura/guarda data/jobs.db en la rama job-state
+docs/                   descubrimiento P0, informe de validación y backlog
+```
+
+## Instalación local
+
+Requiere Python 3.12+.
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest -q
+```
+
+## Ejecución
+
+```bash
+# 1. Comprobar sin escribir nada ni enviar mensajes
+python main.py --mode dry-run
+
+# 2. Inicializar el histórico (guarda las ofertas actuales como "baseline", sin avisos)
+python main.py --mode bootstrap
+
+# 3. Ejecución normal: detecta nuevas, guarda y notifica
+cp .env.example .env    # rellena TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID
+set -a; source .env; set +a
+python main.py --mode monitor
+
+# Opciones útiles
+python main.py --mode dry-run --companies airbus,bbva -v
+python main.py --mode monitor --max-notifications 10
+```
+
+| Modo | Lee portales | Escribe SQLite | Envía Telegram |
+|---|---|---|---|
+| `dry-run` | sí | no (abre la BD en solo lectura) | no |
+| `bootstrap` | sí | sí, ofertas nuevas como `baseline` | no |
+| `monitor` | sí | sí, ofertas nuevas como `pending` | sí |
+
+Salvaguardas:
+- En `monitor`, si una empresa no se ha inicializado nunca (primera ejecución o empresa recién añadida), sus ofertas se guardan como `baseline` en lugar de notificarse.
+- Como mucho 25 avisos por ejecución (`--max-notifications`); el resto se envía en la siguiente.
+- Si un envío falla, la oferta sigue `pending` y se reintenta en la siguiente ejecución, hasta 5 intentos (después pasa a `failed`).
+- Si falla una empresa, las demás siguen. El código de salida es 1 para que el fallo se vea en Actions.
+
+El código de salida es 0 si todo fue bien y 1 si hubo errores de extracción o de envío.
+
+## Telegram
+
+1. Crea un bot con [@BotFather](https://t.me/BotFather) (`/newbot`) y copia el token.
+2. Escribe cualquier mensaje al bot desde tu cuenta.
+3. Abre `https://api.telegram.org/bot<TOKEN>/getUpdates` y copia `message.chat.id`.
+4. En local: `.env` (ignorado por git). En GitHub: *Settings → Secrets and variables → Actions → New repository secret*, con `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`.
+
+El token no se escribe en logs ni en mensajes de error: se redacta.
+
+## GitHub Actions
+
+Workflow: `.github/workflows/monitor.yml`.
+
+- **Programación:** dos crons, `30 19 * * *` y `30 20 * * *` (UTC). `src/schedule.py` deja pasar solo el que corresponde a las 21:30 en Madrid según la fecha, así que se adapta solo al horario de verano e invierno. La decisión depende del cron programado y no de la hora real de arranque, así que un retraso del scheduler de GitHub (frecuente, a veces de decenas de minutos) no hace que se salte el día.
+- **Manual:** *Actions → Job monitor → Run workflow*, eligiendo `dry-run`, `monitor` o `bootstrap` y, si quieres, las empresas.
+- **Logs:** en cada ejecución de *Actions*, paso "Run pipeline".
+- **Estado:** `data/jobs.db` se restaura desde la rama `job-state` al empezar y se guarda al terminar (también si el pipeline falla, para no repetir avisos ya enviados). `main` nunca recibe commits de datos. `concurrency` impide dos ejecuciones simultáneas.
+- **Permisos:** `contents: write` para poder hacer push a `job-state`.
+
+Puesta en marcha:
+1. Sube el repositorio a GitHub (rama `main`).
+2. Crea los dos secrets.
+3. Lanza manualmente `dry-run` y revisa el log.
+4. Lanza manualmente `bootstrap`, que crea la rama `job-state`.
+5. A partir de ahí, la ejecución diaria funciona sola.
+
+Para ver el estado: `git fetch origin job-state && git show origin/job-state:jobs.db > /tmp/jobs.db && sqlite3 /tmp/jobs.db "select company, title, notification_status, first_seen_at from jobs order by first_seen_at desc limit 20"`.
+
+## Añadir una empresa con Workday
+
+1. Abre su buscador de empleo. La URL tiene la forma `https://{host}/{idioma}/{site}` y el tenant es la primera etiqueta del host.
+2. Comprueba el contrato: `POST https://{host}/wday/cxs/{tenant}/{site}/jobs` con `{"appliedFacets":{},"limit":20,"offset":0,"searchText":""}`.
+3. Si `total` es 2000 o más, configura `facet_filter`. Busca en `facets` cómo se llama la faceta de país en ese tenant.
+4. Añade el bloque a `config/companies.yaml`. La primera ejecución de esa empresa se guarda como `baseline` y no genera avisos.
+
+Las empresas que no usen Workday necesitarán otro proveedor que implemente `JobProvider` (`list_postings` y `enrich`) y una línea en `build_provider`.
+
+## Base de datos
+
+Tabla `jobs`. La clave primaria es `(company_key, job_id)`, donde `job_id` es la requisición de Workday (`jobReqId`). Guarda título, ubicaciones (JSON), país, fecha de publicación, URL, `first_seen_at`, `last_seen_at`, `notification_status` (`baseline` | `pending` | `sent` | `failed`), número de intentos, último error y `notified_at`. Las ofertas que desaparecen del portal se quedan en la tabla como histórico.
+
+La tabla `bootstrapped_companies` registra qué empresas ya tienen la línea base.

@@ -1,0 +1,60 @@
+# Relevance filters. Matching is case-insensitive, accent-insensitive and
+# works on whole words ("Intern" does not match "International").
+#
+# A posting is relevant when:
+#   its title contains at least one role,
+#   AND at least one of its locations contains a location alias,
+#   AND its title contains none of the exclusions.
+
+roles:
+  - Data Scientist
+  - Data Engineer
+  - Data Architect
+  - Data Analyst
+  - Machine Learning Engineer
+  - AI Engineer
+  - Artificial Intelligence
+  - MLOps
+  - Data Governance
+  - Business Intelligence
+  - Analytics Engineer
+  # Optional: Spanish / Portuguese titles seen on Repsol and BBVA portals.
+  # - Científico de Datos
+  # - Ingeniero de Datos
+  # - Analista de Datos
+  # - Analista de Dados
+
+# Canonical name -> aliases searched in the location text. Portals write
+# locations in English or in their own format ("Lisbon (Airbus Portugal)",
+# "28050, MADRID, Madrid", "Campus Repsol-Madrid"), hence the aliases.
+locations:
+  Madrid: [Madrid]
+  Getafe: [Getafe]
+  Barcelona: [Barcelona]
+  Berlín: [Berlin]
+  Hamburgo: [Hamburg, Hamburgo]
+  Múnich: [Munich, München, Muenchen, Múnich]
+  Londres: [London, Londres]
+  Bruselas: [Brussels, Bruxelles, Brussel, Bruselas]
+  Ámsterdam: [Amsterdam]
+  Frankfurt: [Frankfurt]
+  Lisboa: [Lisbon, Lisboa]
+  Dublín: [Dublin]
+  Basilea: [Basel, Basilea, Bâle]
+
+exclusions:
+  - Werkstudent
+  - Working Student
+  - Internship
+  - Intern
+  - Data Protection
+  - STAGE 2027
+  - DISCOVER
+  - XPLORER
+
+# Per-company overrides (optional). Any key given here replaces the global one
+# for that company only. Example:
+# company_overrides:
+#   airbus:
+#     exclusions: [Werkstudent, Working Student, Internship, Intern, STAGE 2027]
+company_overrides: {}
