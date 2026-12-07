@@ -135,4 +135,8 @@ Opciones que se valoraron:
 
 Con esto quedan verificados con el código Python real: extracción en las 33 empresas, filtros, SQLite, que la primera ejecución no genere avisos masivos y el envío real por Telegram.
 
-**Pendiente:** primera ejecución programada `monitor` (tarea de Windows a las 21:30). Confirmará que una oferta nueva genera un aviso y que no hay duplicados entre ejecuciones con datos reales; los tests ya cubren las dos cosas.
+| Tarea de Windows (`schtasks /run`, modo `monitor`) | **Verificada**: 33 empresas, `errors=0`, `sent=0`, ningún `ERROR` en `logs\monitor.log`. Las ofertas guardadas en el bootstrap se reconocieron sin repetir avisos ni pedir su detalle (p. ej. Mango `relevant=6 enriched=0`) |
+
+Ejecución diaria registrada a las 19:30 (hora local), con recuperación si el PC estaba apagado o suspendido.
+
+**Pendiente de observar:** el primer aviso real de una oferta nueva en una ejecución programada. La lógica está cubierta por tests y el envío real ya se probó con `--test-notification`.
