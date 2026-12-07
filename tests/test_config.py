@@ -46,3 +46,25 @@ def test_unknown_provider_is_rejected():
 
 def test_filters_load():
     assert FilterSet.load(ROOT / "config" / "filters.yaml").default.roles is not None
+
+
+@pytest.mark.parametrize("title, expected", [
+    ("Ingeniero/a de Datos Senior", True),
+    ("Ingeniera de datos - Azure", True),
+    ("Científico de Datos", True),
+    ("CIENTIFICO/A DE DATOS", True),
+    ("Analista de Datos y Business Intelligence (Salesforce)", True),
+    ("Arquitecto/a de Datos Cloud", True),
+    ("Ingeniero de IA Generativa", True),
+    ("Ingeniero/a de Machine Learning", True),
+    ("Responsable de Inteligencia Artificial", True),
+    ("Especialista en Gobierno del Dato", True),
+    ("Analista de Dados", True),
+    ("Beca Ingeniero de Datos", False),         # exclusion wins
+    ("Ingeniero de Datos en prácticas", False),
+    ("Ingeniero de Diagnosis", False),         # "IA" only as a whole word
+    ("Técnico de Base de Datos", False),
+])
+def test_shipped_title_filters(title, expected):
+    flt = FilterSet.load(ROOT / "config" / "filters.yaml").default
+    assert flt.title_matches(title) is expected

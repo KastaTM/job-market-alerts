@@ -18,11 +18,27 @@ roles:
   - Data Governance
   - Business Intelligence
   - Analytics Engineer
-  # Optional: Spanish / Portuguese titles seen on Repsol and BBVA portals.
-  # - Científico de Datos
-  # - Ingeniero de Datos
-  # - Analista de Datos
-  # - Analista de Dados
+  # Spanish / Portuguese titles (Spanish portals often write "Ingeniero/a").
+  - Científico de Datos
+  - Científica de Datos
+  - Científico/a de Datos
+  - Ingeniero de Datos
+  - Ingeniera de Datos
+  - Ingeniero/a de Datos
+  - Analista de Datos
+  - Analista de Dados
+  - Arquitecto de Datos
+  - Arquitecta de Datos
+  - Arquitecto/a de Datos
+  - Ingeniero de IA
+  - Ingeniera de IA
+  - Ingeniero/a de IA
+  - Ingeniero de Machine Learning
+  - Ingeniera de Machine Learning
+  - Ingeniero/a de Machine Learning
+  - Inteligencia Artificial
+  - Gobierno del Dato
+  - Gobierno de Datos
 
 # Canonical name -> aliases searched in the location text. Portals write
 # locations in English or in their own format ("Lisbon (Airbus Portugal)",

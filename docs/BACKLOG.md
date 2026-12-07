@@ -10,7 +10,7 @@ Ordenado por impacto. Nada de esto es necesario para validar la POC.
 5. **Copia del estado.** `job-state` guarda el historial de commits de `jobs.db`. Faltaría documentar cómo restaurar una versión anterior y, cuando crezca, considerar una exportación CSV legible.
 
 ## Cobertura
-6. **Títulos en otros idiomas.** Activar equivalentes en español, portugués y alemán ("Analista de Datos", "Analista de Dados", "Datenwissenschaftler"…). Ya están comentados en `filters.yaml`.
+6. **Títulos en alemán.** El español ya está activo desde el 7 de diciembre (Ingeniero/a de Datos, Científico/a de Datos, Arquitecto/a de Datos, Ingeniero/a de IA, Inteligencia Artificial, Gobierno del Dato…). Faltarían equivalentes en alemán, como "Datenwissenschaftler" o "Dateningenieur".
 7. **Alias de ubicación adicionales.** Por ejemplo "Taufkirchen / Ottobrunn" (zona de Múnich en Airbus), "Sant Cugat", "Las Rozas" o "Alcobendas" (área metropolitana de Madrid), si interesan.
 8. **Exclusión "Beca".** Airbus publica becas con títulos como "#BECA AHE - Technical Data Engineer" que hoy pasan el filtro de título.
 9. **Nuevos proveedores.** Ver `docs/ATS_ANALYSIS.md`. Ya están hechos Amadeus y el adaptador de SuccessFactors (11 empresas). Siguientes: SmartRecruiters (SAP) y Teamtailor (Vueling). Moeve, BMW, BASF y SEAT/CUPRA usan la plantilla "Unify" de SuccessFactors, cuyos datos solo salen de `/services/` (prohibido por `robots.txt`); quedan fuera salvo que publiquen otra vía.
