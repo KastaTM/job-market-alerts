@@ -186,3 +186,16 @@ def test_failed_listing_does_not_mark_company_bootstrapped(world):
 def test_disabled_companies_are_skipped(world):
     report = world.run("bootstrap")
     assert [c.key for c in report.companies] == ["airbus", "bbva"]
+
+
+def test_known_posting_recognised_by_id_hint_is_not_duplicated(world):
+    """Listing ids are posting paths; stored ids are requisitions (e.g. bp '..._RQ1-1' -> 'RQ1')."""
+    world.run("bootstrap")
+    listed = p("/job/Madrid/Data-Engineer_RQ1-1", "Data Engineer", "Madrid", "bbva")
+    listed = listed.with_updates(extra={"id_hints": ("RQ1-1", "RQ1")})
+    world.store.upsert([listed.with_updates(job_id="RQ1")], "sent")
+    world.portal["bbva"] = [listed]
+    world.run("monitor")
+    assert world.providers["bbva"].enriched == []
+    assert world.store.known_ids("bbva") == {"B1", "RQ1"}
+    assert world.notifier.sent == []

@@ -167,18 +167,21 @@ class WorkdayProvider(JobProvider):
         if not path or not title:
             log.debug("%s: skipping posting without path/title: %s", self.company_key, item)
             return None
-        bullets = item.get("bulletFields") or []
-        job_id = bullets[0] if bullets else path.rsplit("_", 1)[-1]
         location = item.get("locationsText") or ""
+        # The listing has no reliable requisition id: bulletFields[0] is the
+        # requisition in most tenants but a site name in others (Ferrovial:
+        # "Ferrovial Headquarters"). The posting path is unique, so it is the
+        # in-run identity; the real jobReqId comes from the detail (enrich).
+        # id_hints are only used to recognise already-stored postings cheaply.
         return JobPosting(
             company_key=self.company_key,
             company=self.company_name,
-            job_id=job_id,
-            requisition_id=bullets[0] if bullets else None,
+            job_id=path,
             title=title.strip(),
             locations=(location,) if location else (),
             url=f"{self.public_base}{path}",
             external_path=path,
+            extra={"id_hints": _id_hints(path, item.get("bulletFields") or [])},
         )
 
     # -------------------------------------------------------------- detail
@@ -202,6 +205,20 @@ class WorkdayProvider(JobProvider):
             country=(info.get("country") or {}).get("descriptor"),
             detailed=True,
         )
+
+
+def _id_hints(path: str, bullets: list) -> tuple[str, ...]:
+    """Possible requisition ids of a listed posting, most likely first.
+
+    ``.../Data-Scientist_JR10446290``   -> JR10446290
+    ``.../Data-Analytics_RQ116588-1``   -> RQ116588-1, RQ116588 (re-posting suffix)
+    ``.../Senior-Data-Scientist_202612-130923`` -> 202612-130923 (Roche ids contain '-')
+    """
+    suffix = path.rsplit("_", 1)[-1]
+    hints = [suffix, suffix.rsplit("-", 1)[0]]
+    if bullets:
+        hints.append(str(bullets[0]))
+    return tuple(dict.fromkeys(h for h in hints if h))
 
 
 def _find_facet_values(facets: list, parameter: str) -> list | None:

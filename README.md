@@ -1,6 +1,6 @@
 # Job Market Alerts (POC)
 
-Consulta cada día los portales de empleo corporativos (Workday) de Airbus, BBVA, Repsol, Roche y bp, filtra las ofertas por puesto y ubicación y avisa por Telegram de las nuevas. Guarda el estado en SQLite.
+Consulta cada día los portales de empleo corporativos en Workday de 24 empresas (lista en `config/companies.yaml`; las 8 pedidas que no usan Workday están al final de ese fichero), filtra las ofertas por puesto y ubicación y avisa por Telegram de las nuevas. Guarda el estado en SQLite.
 
 > **Dónde se ejecuta:** cada día a las 21:30 en un ordenador con Windows (Programador de tareas). Workday responde `HTTP 429` a las peticiones que llegan desde GitHub Actions (ver `docs/VALIDATION_REPORT.md`, sección 6), así que el cron de GitHub está desactivado. El workflow se conserva para ejecuciones manuales o para un runner propio.
 

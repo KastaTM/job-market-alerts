@@ -141,8 +141,9 @@ class Pipeline:
 
         relevant = {}
         for posting in candidates:
-            if posting.job_id in known:  # already stored: no need to fetch the detail again
-                relevant[posting.job_id] = posting
+            stored_id = next((h for h in posting.extra.get("id_hints", (posting.job_id,)) if h in known), None)
+            if stored_id:  # already stored: no need to fetch the detail again
+                relevant[stored_id] = posting.with_updates(job_id=stored_id)
                 continue
             try:
                 detailed = provider.enrich(posting)

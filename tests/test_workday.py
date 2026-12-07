@@ -57,7 +57,8 @@ def test_summary_parsing_from_real_response(airbus_capture):
     provider, _ = make_provider(lambda m, u, b: FakeResponse(200, airbus_capture["searchSpain"]))
     postings = provider.list_postings()
     first = postings[0]
-    assert first.job_id == "JR10459539"
+    assert first.job_id == first.external_path  # in-run identity; jobReqId comes from the detail
+    assert first.extra["id_hints"][0] == "JR10459539"
     assert first.title == "ML Engineer, Model Development (m/f)"
     assert first.locations == ("6 Locations",)
     assert first.url == ("https://ag.wd3.myworkdayjobs.com/Airbus/job/Taufkirchen--Ottobrunn/"
@@ -172,3 +173,29 @@ def test_sends_english_locale_and_identifying_user_agent():
     provider, session = make_provider(lambda m, u, b: FakeResponse(200, page(0)))
     assert session.headers["Accept-Language"] == "en-US"
     assert "job-market-alerts" in session.headers["User-Agent"]
+
+
+def test_bullet_fields_that_are_not_requisitions_do_not_merge_postings():
+    # Real Ferrovial listing (2026-12-07): bulletFields[0] is the site, not the requisition.
+    listing = {"total": 2, "jobPostings": [
+        {"title": "SOX IT Audit Senior Specialist (Temporary)", "locationsText": "Madrid",
+         "externalPath": "/job/Madrid/SOX-IT-Audit-Senior-Specialist--Temporary-_JR17001",
+         "bulletFields": ["Ferrovial Headquarters"]},
+        {"title": "Transfer Pricing Specialist - (Temporary)", "locationsText": "Madrid",
+         "externalPath": "/job/Madrid/Transfer-Pricing-Specialist---Temporary-_JR17002",
+         "bulletFields": ["Ferrovial Headquarters"]},
+    ]}
+    provider, _ = make_provider(lambda m, u, b: FakeResponse(200, listing), company_key="ferrovial")
+    postings = provider.list_postings()
+    assert len(postings) == 2
+    assert postings[0].extra["id_hints"][0] == "JR17001"
+
+
+@pytest.mark.parametrize("path, expected", [
+    ("/job/X/Data-Scientist_JR10446290", ("JR10446290",)),
+    ("/job/X/Data-Analytics_RQ116588-1", ("RQ116588-1", "RQ116588")),
+    ("/job/X/Senior-Data-Scientist_202612-130923", ("202612-130923", "202612")),
+])
+def test_id_hints(path, expected):
+    from src.providers.workday import _id_hints
+    assert _id_hints(path, [])[:len(expected)] == expected

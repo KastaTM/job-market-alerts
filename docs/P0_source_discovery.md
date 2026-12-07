@@ -83,3 +83,57 @@ Países objetivo: Spain, Germany, United Kingdom, Belgium, Netherlands, Portugal
 - Contratos no oficiales: Workday no documenta la API CXS para terceros y puede cambiarla. El adaptador valida la forma de la respuesta y falla de forma explícita (`ProviderError`).
 - Airbus tiene ofertas de la zona de Múnich con ubicación "Taufkirchen / Ottobrunn", que el alias "Munich" no cubre. Se puede añadir como alias si interesa.
 - Repsol y BBVA publican títulos en español o portugués ("Analista de Dados"). Los equivalentes están comentados en `config/filters.yaml`.
+
+## 6. Ampliación a 33 empresas (2026-12-07, tarde)
+
+Se verificó en directo cada candidato con la misma sonda (`POST /wday/cxs/{tenant}/{site}/jobs`, sin cookies). Cuando el site no se conocía, se localizó desde la web oficial de empleo de la empresa o probando nombres de site en su tenant.
+
+### 6.1 En Workday (añadidas a `config/companies.yaml`)
+
+| Empresa | Host | Site | Ofertas | Faceta de país usada |
+|---|---|---|---|---|
+| Deutsche Bank / **DWS** | `db.wd3` | `DBWebsite` | 1200 | `Country` |
+| ING | `ing.wd3` | `ICSGBLCOR` | 600 | — (no tiene) |
+| Alantra | `alantra.wd3` | `Alantra` | 49 | `locationCountry` |
+| Mastercard | `mastercard.wd1` | `CorporateCareers` | 473 | — (no tiene) |
+| Morningstar | `morningstar.wd5` | `Morningstar` | 157 | `locationCountry` |
+| IQVIA | `iqvia.wd1` | `IQVIA` | 1971 | `Location_Country` (obligatoria, cerca del tope) |
+| Johnson & Johnson | `jj.wd5` | `JJ` | 1464 | — (no tiene) |
+| AstraZeneca | `astrazeneca.wd3` | `Careers` | 1241 | — (no tiene) |
+| HP Inc. | `hp.wd5` | `ExternalCareerSite` | 883 | `Location_Country` |
+| Dow Jones | `dowjones.wd1` | `Dow_Jones_Career` | 188 | — (no tiene) |
+| Clarivate | `clarivate.wd3` | `Clarivate_Careers` | 140 | — (no tiene) |
+| Autodesk | `autodesk.wd1` | `Ext` | 6 | — |
+| Adobe | `adobe.wd5` | `external_experienced` | 281 | `locationCountry` |
+| Salesforce | `salesforce.wd12` | `External_Career_Site` | 1517 | `CF_-_REC_-_LRV_-_Job_Posting_Anchor_-_Country_from_Job_Posting_Location_Extended` |
+| Kyndryl | `kyndryl.wd5` | `KyndrylProfessionalCareers` | **0** | — |
+| Hitachi Energy | `hitachi.wd1` | `hitachi` | ≥2000 (tope) | `locationCountry` (obligatoria) |
+| dentsu / Merkle | `dentsuaegis.wd3` | `DAN_GLOBAL` | 754 | `locationCountry` |
+| Santander | `santander.wd3` | `SantanderCareers` | 954 | `locationCountry` |
+| Ferrovial | `ferrovial.wd3` | `Ferrovial_Career_Site` | 546 | `locationCountry` |
+
+Notas:
+- **DWS** publica en el site de Deutsche Bank: una búsqueda de "DWS" en `DBWebsite` devuelve 155 ofertas con títulos que empiezan por "DWS". Queda cubierta por la entrada "Deutsche Bank / DWS".
+- **Hitachi Energy** usa el site común del grupo Hitachi, así que pueden aparecer ofertas de otras empresas del grupo.
+- **Kyndryl**: el site oficial existe, pero ese día no tenía ninguna oferta, tampoco en su propia web.
+- **Morningstar** tiene además los sites `Americas` (1 oferta) y `EMEA` (0). Se usa `Morningstar`, el que agrupa las ofertas.
+- **Autodesk**: el site oficial `Ext` solo tenía 6 ofertas ese día.
+
+### 6.2 Nuevo hallazgo de contrato: `bulletFields` no siempre es la requisición
+
+En Ferrovial, `bulletFields[0]` es el nombre del centro ("Ferrovial Headquarters"), no la requisición. El adaptador usaba ese campo como identidad en el listado y habría fusionado todas las ofertas de Ferrovial en una. Corregido: la identidad dentro de una ejecución es el `externalPath`, que es único, y la identidad almacenada sigue siendo `jobReqId`, tomado del detalle. Para reconocer ofertas ya guardadas sin pedir su detalle se usan "pistas" de ID: el sufijo del path, el sufijo sin `-N` y `bulletFields[0]`. Lo cubren tests con el caso real de Ferrovial.
+
+### 6.3 Sin Workday (no se pueden monitorizar con el adaptador actual)
+
+| Empresa | Qué se encontró |
+|---|---|
+| Iberdrola | "Canal de Empleo" propio |
+| Almirall | careers.almirall.com, con URLs `/job/<slug>/<id>` del formato de SAP SuccessFactors |
+| Mango | Portal de empleo propio |
+| El Corte Inglés | empleo.elcorteingles.es, portal propio |
+| NN Group | Un portal por país (nn-careers.com, nnespana.es…). El global mostraba 0 vacantes |
+| Visa | SmartRecruiters / corporate.visa.com |
+| Enagás | Portal de empleo propio |
+| ACCIONA | "Canal Empleo" propio (employmentchannel.acciona.com) |
+
+La plataforma exacta de los portales "propios" no se ha identificado; para cada uno haría falta un proveedor nuevo.

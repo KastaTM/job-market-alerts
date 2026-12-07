@@ -8,6 +8,7 @@
 # facet_filter (optional) narrows the server-side query. It is REQUIRED when a
 # site has 2000+ postings (Workday only serves the first 2000 results).
 # Facet names differ per tenant (verified 2026-12-07, see docs/P0_source_discovery.md).
+# Without facet_filter the whole site is scanned (20 postings per request).
 
 defaults:
   timeout_seconds: 20
@@ -59,6 +60,18 @@ companies:
       parameter: Country      # Repsol names this facet differently
       values: *target_countries
 
+  # DWS publishes on Deutsche Bank's site (titles start with 'DWS'), so it is covered here.
+  - key: deutsche_bank
+    name: Deutsche Bank / DWS
+    provider: workday
+    enabled: true
+    host: db.wd3.myworkdayjobs.com
+    tenant: db
+    site: DBWebsite
+    facet_filter:
+      parameter: Country
+      values: *target_countries
+
   - key: roche
     name: Roche
     provider: workday
@@ -79,3 +92,202 @@ companies:
     facet_filter:
       parameter: locationCountry
       values: *target_countries
+
+  # ~600 postings, no country facet: full scan.
+  - key: ing
+    name: ING
+    provider: workday
+    enabled: true
+    host: ing.wd3.myworkdayjobs.com
+    tenant: ing
+    site: ICSGBLCOR
+
+  - key: alantra
+    name: Alantra
+    provider: workday
+    enabled: true
+    host: alantra.wd3.myworkdayjobs.com
+    tenant: alantra
+    site: Alantra
+    facet_filter:
+      parameter: locationCountry
+      values: *target_countries
+
+  # ~470 postings, no country facet: full scan.
+  - key: mastercard
+    name: Mastercard
+    provider: workday
+    enabled: true
+    host: mastercard.wd1.myworkdayjobs.com
+    tenant: mastercard
+    site: CorporateCareers
+
+  # Main site. Morningstar also has 'Americas' (1 posting) and 'EMEA' (0) sites.
+  - key: morningstar
+    name: Morningstar
+    provider: workday
+    enabled: true
+    host: morningstar.wd5.myworkdayjobs.com
+    tenant: morningstar
+    site: Morningstar
+    facet_filter:
+      parameter: locationCountry
+      values: *target_countries
+
+  # ~1970 postings, right below the 2000 window: country facet required.
+  - key: iqvia
+    name: IQVIA
+    provider: workday
+    enabled: true
+    host: iqvia.wd1.myworkdayjobs.com
+    tenant: iqvia
+    site: IQVIA
+    facet_filter:
+      parameter: Location_Country
+      values: *target_countries
+
+  # ~1460 postings, no country facet: full scan.
+  - key: jnj
+    name: Johnson & Johnson
+    provider: workday
+    enabled: true
+    host: jj.wd5.myworkdayjobs.com
+    tenant: jj
+    site: JJ
+
+  # ~1240 postings, no country facet: full scan.
+  - key: astrazeneca
+    name: AstraZeneca
+    provider: workday
+    enabled: true
+    host: astrazeneca.wd3.myworkdayjobs.com
+    tenant: astrazeneca
+    site: Careers
+
+  - key: hp
+    name: HP Inc.
+    provider: workday
+    enabled: true
+    host: hp.wd5.myworkdayjobs.com
+    tenant: hp
+    site: ExternalCareerSite
+    facet_filter:
+      parameter: Location_Country
+      values: *target_countries
+
+  # ~190 postings, no country facet: full scan.
+  - key: dowjones
+    name: Dow Jones
+    provider: workday
+    enabled: true
+    host: dowjones.wd1.myworkdayjobs.com
+    tenant: dowjones
+    site: Dow_Jones_Career
+
+  # ~140 postings, no country facet: full scan.
+  - key: clarivate
+    name: Clarivate
+    provider: workday
+    enabled: true
+    host: clarivate.wd3.myworkdayjobs.com
+    tenant: clarivate
+    site: Clarivate_Careers
+
+  # Only 6 postings on 2026-12-07 (official 'Ext' site): full scan.
+  - key: autodesk
+    name: Autodesk
+    provider: workday
+    enabled: true
+    host: autodesk.wd1.myworkdayjobs.com
+    tenant: autodesk
+    site: Ext
+
+  - key: adobe
+    name: Adobe
+    provider: workday
+    enabled: true
+    host: adobe.wd5.myworkdayjobs.com
+    tenant: adobe
+    site: external_experienced
+    facet_filter:
+      parameter: locationCountry
+      values: *target_countries
+
+  # Custom country facet name (verified 2026-12-07); if Salesforce renames it the run
+  # fails loudly for this company: remove facet_filter (~1500 postings, under 2000).
+  - key: salesforce
+    name: Salesforce
+    provider: workday
+    enabled: true
+    host: salesforce.wd12.myworkdayjobs.com
+    tenant: salesforce
+    site: External_Career_Site
+    facet_filter:
+      parameter: CF_-_REC_-_LRV_-_Job_Posting_Anchor_-_Country_from_Job_Posting_Location_Extended
+      values: *target_countries
+
+  # Official site, but it listed 0 postings on 2026-12-07 (also in its own web UI).
+  - key: kyndryl
+    name: Kyndryl
+    provider: workday
+    enabled: true
+    host: kyndryl.wd5.myworkdayjobs.com
+    tenant: kyndryl
+    site: KyndrylProfessionalCareers
+
+  # Shared Hitachi group site (includes other Hitachi companies). 2000+ postings:
+  # country facet required.
+  - key: hitachi_energy
+    name: Hitachi Energy
+    provider: workday
+    enabled: true
+    host: hitachi.wd1.myworkdayjobs.com
+    tenant: hitachi
+    site: hitachi
+    facet_filter:
+      parameter: locationCountry
+      values: *target_countries
+
+  - key: dentsu
+    name: dentsu / Merkle
+    provider: workday
+    enabled: true
+    host: dentsuaegis.wd3.myworkdayjobs.com
+    tenant: dentsuaegis
+    site: DAN_GLOBAL
+    facet_filter:
+      parameter: locationCountry
+      values: *target_countries
+
+  - key: santander
+    name: Santander
+    provider: workday
+    enabled: true
+    host: santander.wd3.myworkdayjobs.com
+    tenant: santander
+    site: SantanderCareers
+    facet_filter:
+      parameter: locationCountry
+      values: *target_countries
+
+  - key: ferrovial
+    name: Ferrovial
+    provider: workday
+    enabled: true
+    host: ferrovial.wd3.myworkdayjobs.com
+    tenant: ferrovial
+    site: Ferrovial_Career_Site
+    facet_filter:
+      parameter: locationCountry
+      values: *target_countries
+
+# Requested but NOT on Workday (or no single Workday site found), 2026-12-07.
+# They need another provider before they can be monitored:
+#   Iberdrola        - own "Canal de Empleo"
+#   Almirall         - careers.almirall.com (SAP SuccessFactors URL format)
+#   Mango            - own careers portal
+#   El Corte Inglés  - empleo.elcorteingles.es (own portal)
+#   NN Group         - one site per country (nn-careers.com, nnespana.es, ...)
+#   Visa             - SmartRecruiters / corporate.visa.com
+#   Enagás           - own job portal
+#   ACCIONA          - own "Canal Empleo" (employmentchannel.acciona.com)
