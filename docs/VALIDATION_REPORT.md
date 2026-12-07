@@ -9,7 +9,7 @@ Fecha: 2026-12-07. Se distingue entre **implementado** (el código existe), **ve
 | P0 Source Discovery | Verificado en directo (navegador) para las 5 empresas |
 | P1 Extracción y normalización | Implementado. Verificado con tests sobre respuestas reales capturadas y con una réplica en navegador contra los portales en directo |
 | P2 Filtros, SQLite, deduplicación, bootstrap | Implementado y verificado con tests |
-| P3 Telegram | Implementado y verificado con dobles de prueba. **Envío real pendiente** de credenciales y autorización |
+| P3 Telegram | Implementado, verificado con dobles de prueba y **con un envío real** (sección 7) |
 | P4 GitHub Actions | Implementado. Scripts de estado verificados contra un remoto git local. **Ejecución real pendiente** de publicar el repositorio |
 | P5 Validación | 88 tests en verde. Este informe y el backlog |
 
@@ -124,3 +124,15 @@ Opciones que se valoraron:
 1. **Ejecutar en local** (IP doméstica) con el Programador de tareas de Windows. Primero hay que comprobar con `python main.py --mode dry-run` si desde ahí responde; si también da 429, la restricción es general y esta vía queda descartada.
 2. **Sitemaps que Workday publica para rastreadores.** Su `robots.txt` anuncia `https://{host}/{site}/siteMap.xml`, que sería una vía de acceso prevista por el portal. Requiere otro proveedor (lista de URLs del sitemap + datos estructurados de cada oferta) y comprobar antes que no recibe también 429 desde Actions.
 3. **Alertas por email de cada portal** (Workday permite crear alertas de empleo con cuenta de candidato), procesadas después. Queda fuera del alcance actual.
+
+## 7. Validación en local con 33 empresas (2026-12-07)
+
+| Prueba | Resultado |
+|---|---|
+| `dry-run` con 32 entradas (33 empresas) | Sin errores, unos 13 min, 53 relevantes (antes de los alias de Barcelona) |
+| `bootstrap` | Sin errores, **61 ofertas guardadas como `baseline`**, 0 avisos enviados. Con los alias de Barcelona entran 6 de Mango y 2 más de Roche |
+| `--test-notification` | **Mensaje real recibido en Telegram** (criterio P3 cumplido) |
+
+Con esto quedan verificados con el código Python real: extracción en las 33 empresas, filtros, SQLite, que la primera ejecución no genere avisos masivos y el envío real por Telegram.
+
+**Pendiente:** primera ejecución programada `monitor` (tarea de Windows a las 21:30). Confirmará que una oferta nueva genera un aviso y que no hay duplicados entre ejecuciones con datos reales; los tests ya cubren las dos cosas.
