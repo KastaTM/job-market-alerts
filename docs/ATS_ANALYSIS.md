@@ -199,3 +199,55 @@ Las 11 empresas suman unas 210 páginas de listado al día, con 0,5 s de pausa e
 - **Verificado:** el contrato de cada portal de la tabla 6.1 desde el navegador; los tests (138 en verde).
 - **Verificado en real (dry-run desde el PC):** las 12 empresas listan exactamente el total que anuncia su portal, sin errores, en 2 min 53 s. Detalle en `docs/VALIDATION_REPORT.md`, sección 8.
 - **Pendiente:** `bootstrap` de las 12 empresas.
+
+## 7. Las 19 empresas sin identificar, y Redeia y Línea Directa (7 de diciembre, tarde)
+
+Cada portal se ha abierto en el navegador integrado, buscando la firma de la plataforma en el HTML, los recursos y los enlaces. En los SuccessFactors se ha hecho la misma comprobación de la sección 6, y en los Workday, una consulta al CXS.
+
+### 7.1 Añadidas a `config/companies.yaml`
+
+| Empresa | Plataforma | Portal | Comprobado |
+|---|---|---|---|
+| Bayer | Workday | bayer.wd103, site `bayer_external_career_site`, faceta `country` | CXS 200, 394 ofertas; en los países objetivo: Alemania 84, España 7, Países Bajos 5… |
+| Mutua Madrileña | Workday | mutua.wd103, site `carrerasprofesionalesexternosmm` | CXS 200, 9 ofertas, sin faceta de país |
+| ONCE | Workday | once.wd103, site `once_portal_empleo` | CXS 200, 23 ofertas. Su web empleo.once.es enlaza también a un tenant de pruebas (`impl-wd103`) que no se usa |
+| ISDIN | SuccessFactors CSB | jobs.isdin.com | 38 ofertas, tarjetas, microdata con `streetAddress` y fecha |
+| Redeia | SuccessFactors CSB | talento.carrerasenred.com | 44 ofertas, tabla de 30 por página sin columna de ubicación; la ubicación sale de la microdata |
+| Eurostars | SuccessFactors CSB | jobs.grupohotusa.com (todo el Grupo Hotusa) | 203 ofertas, 10 por página |
+| Dragados | SuccessFactors CSB | careers.appservicedg.com ("Grupo Dragados") | 10 ofertas |
+| CaixaBank | SuccessFactors CSB (por las URLs indexadas `/go/...` y `j2w`) | caixabankcareers.com | **Sin verificar:** el navegador integrado se niega a abrirlo. Lo decidirá el dry-run |
+| Zurich (del grupo 3) | SuccessFactors CSB | careers.zurich.com | **Sin verificar**, por el mismo motivo |
+
+### 7.2 Identificadas, pero necesitan un conector nuevo
+
+| Empresa | Plataforma | Evidencia |
+|---|---|---|
+| Banco Sabadell | SuccessFactors "clásico" | sabadellcareers.com enlaza a `career2.successfactors.eu/career?company=…&career_ns=job_listing_summary`. Los programas comerciales van por Aplygo |
+| LaLiga | SuccessFactors "clásico" | `career2.successfactors.eu/career?company=liganacion` |
+| Bankinter | Cornerstone OnDemand | `bankinter.csod.com/ux/ats/careersite/6/home` |
+| Mercadona | Avature | `mercadona.avature.net/es_ES/Careers` |
+| Mahou San Miguel | Oracle Recruiting Cloud | `fa-exox-saasfaprod1.fa.ocs.oraclecloud.com/hcmui/candidateexperience/es/sites/CX_1001` |
+| Sanitas | Teamtailor | empleo.sanitas.es (21 enlaces a ofertas en la portada) |
+| Air Europa | Bizneo | vacantes.aireuropa.com |
+| Apple | Portal propio | jobs.apple.com renderiza en servidor con los datos embebidos; no tiene `robots.txt` (404) |
+| Hyundai | SuccessFactors "Unify" | jobs.hyundai-europe.com: mismo caso que Moeve, BMW o BASF (sección 6.2). No es compatible |
+
+### 7.3 Sin portal de ofertas aprovechable
+
+| Empresa | Qué hay |
+|---|---|
+| AENA | empleo.aena.es: convocatorias de empleo público, no ofertas al uso |
+| Occident | Páginas propias de captación comercial (agentes, corredores, tiempo parcial), sin buscador de ofertas |
+| ACS | La web del grupo no tiene portal. Cada filial tiene el suyo; Dragados ya está añadida |
+| Línea Directa | Según fuentes de terceros, portal propio en empleo.lineadirecta.com. El navegador no pudo abrirlo y la web corporativa devolvía 502 |
+
+### 7.4 Plataformas que más se repiten entre las empresas pendientes
+
+| Plataforma | Empresas | Prioridad propuesta |
+|---|---|---|
+| SuccessFactors "clásico" | Naturgy, Sabadell, LaLiga | 1 |
+| Teamtailor | Sanitas, Vueling | 2 |
+| Avature | Mercadona, Siemens | 3 |
+| SmartRecruiters | SAP | 4 (API pública, poco esfuerzo) |
+| Oracle (Recruiting Cloud / Taleo) | Mahou, Mercedes-Benz | 5 |
+| Otras con una sola empresa (Cornerstone, Bizneo, Eightfold, Phenom, iCIMS, Radancy, Apple) | 1 cada una | después |

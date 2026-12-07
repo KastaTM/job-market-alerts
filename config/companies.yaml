@@ -382,6 +382,33 @@ companies:
       parameter: locationCountry
       values: *target_countries
 
+  - key: bayer
+    name: Bayer
+    provider: workday
+    enabled: true
+    host: bayer.wd103.myworkdayjobs.com
+    tenant: bayer
+    site: bayer_external_career_site
+    facet_filter:
+      parameter: country
+      values: *target_countries
+
+  - key: mutua
+    name: Mutua Madrileña
+    provider: workday
+    enabled: true
+    host: mutua.wd103.myworkdayjobs.com
+    tenant: mutua
+    site: carrerasprofesionalesexternosmm   # ~10 postings, no country facet
+
+  - key: once
+    name: ONCE
+    provider: workday
+    enabled: true
+    host: once.wd103.myworkdayjobs.com
+    tenant: once
+    site: once_portal_empleo                # ~25 postings, no country facet
+
 # ---------------------------------------------------------------------------
 # SAP SuccessFactors career sites (Career Site Builder with server-rendered
 # results). base_url is the site root; the adapter reads {base_url}/search/
@@ -456,3 +483,41 @@ companies:
     provider: successfactors
     enabled: true
     base_url: https://jobs.atos.net
+
+  - key: isdin
+    name: ISDIN
+    provider: successfactors
+    enabled: true
+    base_url: https://jobs.isdin.com
+
+  - key: redeia
+    name: Redeia
+    provider: successfactors
+    enabled: true
+    base_url: https://talento.carrerasenred.com
+
+  - key: hotusa
+    name: Eurostars (Grupo Hotusa)
+    provider: successfactors
+    enabled: true
+    base_url: https://jobs.grupohotusa.com
+
+  - key: dragados
+    name: Dragados (Grupo ACS)
+    provider: successfactors
+    enabled: true
+    base_url: https://careers.appservicedg.com
+
+  # Not opened from the built-in browser (navigation refused). Identified as
+  # SuccessFactors from indexed URLs; first real check is the dry-run.
+  - key: caixabank
+    name: CaixaBank
+    provider: successfactors
+    enabled: true
+    base_url: https://caixabankcareers.com
+
+  - key: zurich
+    name: Zurich
+    provider: successfactors
+    enabled: true
+    base_url: https://careers.zurich.com

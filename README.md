@@ -1,6 +1,6 @@
 # Job Market Alerts (POC)
 
-Consulta cada día los portales de empleo corporativos de 44 entradas (lista en `config/companies.yaml`): 33 en Workday, que cubren 34 empresas porque DWS va dentro de Deutsche Bank, y 11 en SAP SuccessFactors. Filtra las ofertas por puesto y ubicación y avisa por Telegram de las nuevas. Guarda el estado en SQLite.
+Consulta cada día los portales de empleo corporativos de 53 entradas (lista en `config/companies.yaml`): 36 en Workday (DWS va dentro de Deutsche Bank) y 17 en SAP SuccessFactors. Filtra las ofertas por puesto y ubicación y avisa por Telegram de las nuevas. Guarda el estado en SQLite.
 
 > **Dónde se ejecuta:** cada día a las 19:30 (configurable) en un ordenador con Windows (Programador de tareas). Workday responde `HTTP 429` a las peticiones que llegan desde GitHub Actions (ver `docs/VALIDATION_REPORT.md`, sección 6), así que el cron de GitHub está desactivado. El workflow se conserva para ejecuciones manuales o para un runner propio.
 
