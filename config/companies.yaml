@@ -337,7 +337,35 @@ companies:
       parameter: Country
       values: *target_countries
 
-# Requested but no Workday site found (2026-12-07). They need another provider:
-#   Almirall         - careers.almirall.com (SAP SuccessFactors URL format)
-#   El Corte Inglés  - empleo.elcorteingles.es
-#   NN Group         - one site per country (nn-careers.com, nnespana.es, ...)
+  - key: almirall
+    name: Almirall
+    provider: workday
+    enabled: true
+    host: almirall.wd3.myworkdayjobs.com
+    tenant: almirall
+    site: External
+    facet_filter:
+      parameter: locationCountry
+      values: *target_countries
+
+  - key: elcorteingles
+    name: El Corte Inglés
+    provider: workday
+    enabled: true
+    host: elcorteingles.wd3.myworkdayjobs.com
+    tenant: elcorteingles
+    site: Ext
+    facet_filter:
+      parameter: locationCountry
+      values: *target_countries
+
+  - key: nngroup
+    name: NN Group
+    provider: workday
+    enabled: true
+    host: nngroup.wd3.myworkdayjobs.com
+    tenant: nngroup
+    site: WDExternal
+    facet_filter:
+      parameter: locationCountry
+      values: *target_countries

@@ -137,12 +137,18 @@ En la primera pasada se dieron por "portal propio" cinco empresas sin buscar su 
 
 Detalle de contrato nuevo: **el listado de Mango no trae `locationsText`**, y sus `bulletFields` son ciudad, región y tipo de contrato. Funciona porque el filtro de título va primero y las ubicaciones salen del detalle. Hay un test con el caso real. Lección: antes de dar una empresa por "sin Workday", comprobar si existe `{empresa}.wdN.myworkdayjobs.com`.
 
-### 6.4 Sin Workday encontrado
+### 6.4 Las tres últimas también usan Workday
 
-| Empresa | Qué se encontró |
-|---|---|
-| Almirall | careers.almirall.com, con URLs `/job/<slug>/<id>` del formato de SAP SuccessFactors |
-| El Corte Inglés | empleo.elcorteingles.es |
-| NN Group | Un portal por país (nn-careers.com, nnespana.es…). El global mostraba 0 vacantes |
+Buscando directamente `{empresa}.wdN.myworkdayjobs.com` se encontraron y verificaron:
 
-Que no se haya encontrado no garantiza que no exista un tenant Workday, como mostraron los cinco casos anteriores.
+| Empresa | Host | Site | Ofertas | Faceta de país |
+|---|---|---|---|---|
+| Almirall | `almirall.wd3` | `External` | 62 | `locationCountry` |
+| El Corte Inglés | `elcorteingles.wd3` | `Ext` | 403 | `locationCountry` |
+| NN Group | `nngroup.wd3` | `WDExternal` | 192 | `locationCountry` |
+
+En NN Group, `bulletFields[0]` es el tipo de contrato ("Permanent"), otro caso que cubre la corrección de 6.2.
+
+Resultado: **las 33 empresas pedidas están en Workday**, en 32 entradas de configuración, porque DWS va dentro de Deutsche Bank.
+
+Nota sobre el método: `https://{cualquier-cosa}.wd3.myworkdayjobs.com/` responde 406 tanto si el tenant existe como si no, así que no sirve para comprobar si una empresa está en Workday. Lo fiable es encontrar un enlace real a una oferta o probar la API con el site correcto.
