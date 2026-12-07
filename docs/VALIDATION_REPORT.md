@@ -70,16 +70,16 @@ Comprobación de que los tests detectan errores: al quitar los límites de palab
 
 | # | Pendiente | Motivo | Cómo cerrarlo |
 |---|---|---|---|
-| 3.1 | Primera ejecución real del código Python contra Workday | **Bloqueado.** En GitHub Actions (run `47806104699`, 2026-12-07 11:02 UTC) los 5 portales responden `HTTP 429` desde la primera petición. Los tests pasaron y el pipeline aisló el error por empresa como estaba previsto | Workday rechaza estas peticiones desde los runners de GitHub. No se intentará camuflar el cliente como navegador para esquivarlo (el brief pide respetar las restricciones de acceso). Opciones en la sección 6 |
+| 3.1 | Primera ejecución real del código Python contra Workday | **Verificado en local** (sección 6). **Bloqueado en Actions.** En GitHub Actions (run `47806104699`, 2026-12-07 11:02 UTC) los 5 portales responden `HTTP 429` desde la primera petición. Los tests pasaron y el pipeline aisló el error por empresa como estaba previsto | Workday rechaza estas peticiones desde los runners de GitHub. No se intentará camuflar el cliente como navegador para esquivarlo (el brief pide respetar las restricciones de acceso). Opciones en la sección 6 |
 | 3.2 | Notificación real por Telegram | Necesita token, chat id y tu autorización | Crear el bot, añadir los secrets y lanzar `monitor` tras borrar la marca `sent` de una oferta, o esperar a una oferta nueva |
-| 3.3 | Workflow en GitHub (cron, secrets, push a `job-state`) | El repositorio no está publicado | Subirlo y seguir los 5 pasos de "Puesta en marcha" del README |
+| 3.3 | Ejecución programada | Cron de GitHub descartado por el 429 | Registrar la tarea de Windows y revisar `logs\monitor.log` tras la primera ejecución |
 | 3.4 | Comportamiento en los días de cambio de hora en Actions | Solo probado de forma unitaria | Revisar los logs del 29/03/2027 |
 
 ## 4. Criterios de aceptación
 
 | Criterio | Estado |
 |---|---|
-| Ofertas de al menos dos empresas | Verificado en directo solo con la réplica en navegador. Desde GitHub Actions: **HTTP 429** (3.1) |
+| Ofertas de al menos dos empresas | **Verificado con el código Python** en local: 5 empresas listadas, relevantes en Airbus, BBVA y Roche. Desde GitHub Actions: HTTP 429 |
 | Mismo adaptador Workday | Verificado: un único `WorkdayProvider`, 5 empresas solo por YAML |
 | Filtros correctos | Verificado (tests y datos reales) |
 | Almacenamiento en SQLite | Verificado (tests) |
@@ -87,8 +87,8 @@ Comprobación de que los tests detectan errores: al quitar los límites de palab
 | Oferta nueva → aviso por Telegram | Lógica verificada. Envío real pendiente (3.2) |
 | Sin duplicados en ejecuciones sucesivas | Verificado (tests) |
 | Reintentos tras un fallo de envío | Verificado (tests) |
-| Ejecución automática en Actions | El workflow se ejecuta (puerta horaria, tests y restauración del estado correctos), pero la extracción recibe 429 (3.1) |
-| Estado entre ejecuciones | Scripts verificados en local. Pendiente en Actions (3.3) |
+| Ejecución automática | En Actions la extracción recibe 429, así que se sustituye por el Programador de tareas de Windows (21:30 hora local). Pendiente de registrar la tarea y ver la primera ejecución |
+| Estado entre ejecuciones | En local, `data/jobs.db` persiste en disco (verificado por tests al reabrir). Los scripts de la rama `job-state` están verificados pero sin uso mientras el cron de Actions siga desactivado |
 | Sin credenciales expuestas | Verificado: `.env` ignorado, secrets por entorno, token redactado en errores (test), ningún secreto en el repositorio |
 | Documentación reproducible | README, P0, este informe y backlog |
 
@@ -106,7 +106,21 @@ Primera ejecución real (`dry-run`, disparada a mano): checkout, puerta horaria,
 
 Un 429 desde la primera petición no se debe al volumen de esta POC: todo indica que Workday limita el tráfico automatizado que llega desde las IP de centro de datos de GitHub. No se ha intentado eludirlo (User-Agent de navegador, proxies o rotación de IP), porque sería saltarse una restricción de acceso del portal.
 
-Opciones legítimas:
+### Resultado de la opción 1 (2026-12-07 12:09–12:12, Windows, conexión doméstica, Python 3.12)
+
+`python main.py --mode dry-run` con el código Python real: **sin errores** y con los mismos resultados que la réplica en navegador.
+
+| Empresa | Listadas | Peticiones | Título encaja | Relevantes |
+|---|---|---|---|---|
+| Airbus | 1063 | 55 + 14 detalles | 14 | 7 |
+| BBVA | 34 | 3 + 1 | 1 | 1 |
+| Repsol | 27 | 3 | 0 | 0 |
+| Roche | 1182 | 60 + 18 | 18 | 6 |
+| bp | 34 | 3 | 0 | 0 |
+
+Duración: unos 3 minutos. Queda confirmado que el 429 depende del origen de las peticiones (IP de GitHub) y no del cliente. **Decisión:** ejecución diaria con el Programador de tareas de Windows (`scripts/register_task.ps1`) y cron de GitHub desactivado.
+
+Opciones que se valoraron:
 1. **Ejecutar en local** (IP doméstica) con el Programador de tareas de Windows. Primero hay que comprobar con `python main.py --mode dry-run` si desde ahí responde; si también da 429, la restricción es general y esta vía queda descartada.
 2. **Sitemaps que Workday publica para rastreadores.** Su `robots.txt` anuncia `https://{host}/{site}/siteMap.xml`, que sería una vía de acceso prevista por el portal. Requiere otro proveedor (lista de URLs del sitemap + datos estructurados de cada oferta) y comprobar antes que no recibe también 429 desde Actions.
 3. **Alertas por email de cada portal** (Workday permite crear alertas de empleo con cuenta de candidato), procesadas después. Queda fuera del alcance actual.

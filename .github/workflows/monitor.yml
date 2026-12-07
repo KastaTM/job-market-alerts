@@ -1,12 +1,15 @@
 name: Job monitor
 
 on:
-  schedule:
-    # GitHub cron is UTC. 21:30 Europe/Madrid is 19:30 UTC in summer (CEST)
-    # and 20:30 UTC in winter (CET). Both fire; the gate step lets only the
-    # right one continue (see src/schedule.py).
-    - cron: "30 19 * * *"
-    - cron: "30 20 * * *"
+  # Schedule disabled on 2026-12-07: Workday answers HTTP 429 to requests coming
+  # from GitHub-hosted runners (see docs/VALIDATION_REPORT.md, section 6), so the
+  # daily run happens on a local Windows machine (scripts/register_task.ps1).
+  # To re-enable here (e.g. with a self-hosted runner), uncomment both crons:
+  # GitHub cron is UTC; 21:30 Europe/Madrid is 19:30 UTC in summer and 20:30 UTC
+  # in winter, and the gate step lets only the right one continue.
+  # schedule:
+  #   - cron: "30 19 * * *"
+  #   - cron: "30 20 * * *"
   workflow_dispatch:
     inputs:
       mode:

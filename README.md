@@ -1,6 +1,8 @@
 # Job Market Alerts (POC)
 
-Consulta cada día los portales de empleo corporativos (Workday) de Airbus, BBVA, Repsol, Roche y bp, filtra las ofertas por puesto y ubicación y avisa por Telegram de las nuevas. Funciona en GitHub Actions sin coste y guarda el estado en SQLite.
+Consulta cada día los portales de empleo corporativos (Workday) de Airbus, BBVA, Repsol, Roche y bp, filtra las ofertas por puesto y ubicación y avisa por Telegram de las nuevas. Guarda el estado en SQLite.
+
+> **Dónde se ejecuta:** cada día a las 21:30 en un ordenador con Windows (Programador de tareas). Workday responde `HTTP 429` a las peticiones que llegan desde GitHub Actions (ver `docs/VALIDATION_REPORT.md`, sección 6), así que el cron de GitHub está desactivado. El workflow se conserva para ejecuciones manuales o para un runner propio.
 
 ```
 Workday CXS API ──► listado (paginado) ──► filtro de título ──► detalle solo de candidatas
@@ -42,9 +44,12 @@ python main.py --mode dry-run
 python main.py --mode bootstrap
 
 # 3. Ejecución normal: detecta nuevas, guarda y notifica
-cp .env.example .env    # rellena TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID
-set -a; source .env; set +a
+#    Copia .env.example a .env y rellena TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID
+#    (main.py lee .env automáticamente; las variables de entorno reales tienen prioridad)
 python main.py --mode monitor
+
+# Enviar un mensaje real de prueba a Telegram (no modifica el estado)
+python main.py --test-notification
 
 # Opciones útiles
 python main.py --mode dry-run --companies airbus,bbva -v
@@ -65,6 +70,29 @@ Salvaguardas:
 
 El código de salida es 0 si todo fue bien y 1 si hubo errores de extracción o de envío.
 
+## Ejecución diaria en Windows
+
+Una sola vez, desde la carpeta del proyecto:
+
+```
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python main.py --mode bootstrap
+copy .env.example .env
+python main.py --test-notification
+powershell -ExecutionPolicy Bypass -File scripts\register_task.ps1
+```
+
+Antes de `--test-notification`, rellena en `.env` las dos variables de Telegram (ver la sección siguiente).
+
+La tarea `JobMarketAlerts` ejecuta `scripts\run_monitor.cmd` todos los días a las 21:30, en la hora local de Windows, así que el cambio de horario de verano e invierno no requiere nada. Si a esa hora el ordenador está apagado o suspendido, se ejecuta en cuanto vuelva a estar disponible (`StartWhenAvailable`). Solo se lanza con la sesión iniciada y con red.
+
+- **Logs:** `logs\monitor.log` (ignorado por git).
+- **Estado:** `data\jobs.db`.
+- **Lanzarla a mano:** `schtasks /run /tn JobMarketAlerts`.
+- **Quitarla:** `Unregister-ScheduledTask -TaskName JobMarketAlerts` (PowerShell).
+
 ## Telegram
 
 1. Crea un bot con [@BotFather](https://t.me/BotFather) (`/newbot`) y copia el token.
@@ -74,9 +102,9 @@ El código de salida es 0 si todo fue bien y 1 si hubo errores de extracción o 
 
 El token no se escribe en logs ni en mensajes de error: se redacta.
 
-## GitHub Actions
+## GitHub Actions (cron desactivado)
 
-Workflow: `.github/workflows/monitor.yml`.
+Workflow: `.github/workflows/monitor.yml`. **Hoy Workday bloquea los runners de GitHub con `HTTP 429`**, así que la programación está comentada. Lo siguiente aplica si se reactiva, por ejemplo con un runner self-hosted.
 
 - **Programación:** dos crons, `30 19 * * *` y `30 20 * * *` (UTC). `src/schedule.py` deja pasar solo el que corresponde a las 21:30 en Madrid según la fecha, así que se adapta solo al horario de verano e invierno. La decisión depende del cron programado y no de la hora real de arranque, así que un retraso del scheduler de GitHub (frecuente, a veces de decenas de minutos) no hace que se salte el día.
 - **Manual:** *Actions → Job monitor → Run workflow*, eligiendo `dry-run`, `monitor` o `bootstrap` y, si quieres, las empresas.
