@@ -263,4 +263,4 @@ Cada portal se ha abierto en el navegador integrado, buscando la firma de la pla
 
 Además, `urllib.robotparser` no entiende los comodines `*` y `$` (por ejemplo `Disallow: /*?q=` en SAP o `Disallow: /*/Careers/*qtvc=` en Avature). Ahora todos los adaptadores usan `RobotsPolicy` (`src/providers/http.py`), que los aplica según el RFC 9309: gana la regla más larga y, en caso de empate, `Allow`.
 
-**Estado:** implementado y probado (191 tests). Pendiente: dry-run real de `sap,sanitas,vueling,mercadona` desde el PC.
+**Estado:** implementado, probado (191 tests) y verificado con un dry-run real desde el PC: 4 empresas, 0 errores, 5 ofertas relevantes. Detalle en `docs/VALIDATION_REPORT.md`, sección 10.

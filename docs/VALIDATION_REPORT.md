@@ -183,3 +183,17 @@ En SuccessFactors, las peticiones de listado incluyen la de `robots.txt`; en Ama
 | Dragados | 10 | 0 | 0 |
 | CaixaBank | 38 | 2 | 2 (Data Analyst, Barcelona) |
 | Zurich | — | — | error TLS: `careers.zurich.com` ya no sirve el portal; queda desactivada |
+
+## 10. Teamtailor, Avature y sitemap con JSON-LD: dry-run real (2026-12-07 17:36–17:39, Windows)
+
+`--companies sap,sanitas,vueling,mercadona`: `ok=True`, 0 errores, 2 min 22 s.
+
+| Empresa | Conector | Listadas | Peticiones de listado | Título encaja | Relevantes |
+|---|---|---|---|---|---|
+| Sanitas | Teamtailor | 159 | 4 (robots + 2 páginas del feed + una vacía) | 1 | 1 (Especialista en Desarrollo de Proyectos de Inteligencia Artificial, Madrid) |
+| Vueling | Teamtailor | 16 | 3 | 1 | 1 (Network Data Analyst, Viladecans - Barcelona) |
+| Mercadona | Avature | 299 (= total anunciado) | 51 | 0 | 0 |
+| SAP | sitemap + JSON-LD | 1317 | 2 | 54 (por el título de la URL) | 3 (Dublín y Múnich) |
+
+- SAP hace unas 54 peticiones de detalle al día (unos 43 s). Las ofertas con título que encaja pero fuera de tus ciudades no se guardan, así que se vuelven a consultar cada día.
+- Estimación de una ejecución completa con las 56 empresas: unos 20 minutos (Workday 13, SuccessFactors 3,5, estas 4 unos 2,5). Cabe en el límite de 30 minutos de la tarea programada.
