@@ -508,16 +508,19 @@ companies:
     enabled: true
     base_url: https://careers.appservicedg.com
 
-  # Not opened from the built-in browser (navigation refused). Identified as
-  # SuccessFactors from indexed URLs; first real check is the dry-run.
+  # Identified from indexed URLs (the built-in browser refuses the site);
+  # verified with the real dry-run on 2026-12-07: 38 postings.
   - key: caixabank
     name: CaixaBank
     provider: successfactors
     enabled: true
     base_url: https://caixabankcareers.com
 
+  # Disabled 2026-12-07: careers.zurich.com rejects the TLS handshake
+  # (TLSV1_UNRECOGNIZED_NAME): the host no longer serves this site. The
+  # current Zurich job portal has not been identified yet.
   - key: zurich
     name: Zurich
     provider: successfactors
-    enabled: true
+    enabled: false
     base_url: https://careers.zurich.com

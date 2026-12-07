@@ -167,3 +167,19 @@ En SuccessFactors, las peticiones de listado incluyen la de `robots.txt`; en Ama
 - Corrección tras la prueba: la ubicación salía repetida ("Madrid, ES; Madrid, MD, ES") al unir la del listado con la de la microdata. Ahora se descarta la que ya está contenida en otra más completa.
 - Dato de origen sin corregir: Boehringer publica `addressCountry` truncado ("London, UK, Ab"). No afecta al filtro, que busca la ciudad.
 - Pendiente: `bootstrap` de las 12 empresas y primera ejecución `monitor` con ellas.
+
+## 9. Ocho empresas más: dry-run real (2026-12-07 17:04, Windows)
+
+`--companies bayer,mutua,once,isdin,redeia,hotusa,dragados,caixabank,zurich`: en 33 segundos, todas las que respondieron listaron exactamente el total que anuncia su portal.
+
+| Empresa | Listadas | Título encaja | Relevantes |
+|---|---|---|---|
+| Bayer (7 de 8 países con ofertas) | 100 | 0 | 0 |
+| Mutua Madrileña | 9 | 0 | 0 |
+| ONCE | 23 | 0 | 0 |
+| ISDIN | 38 | 0 | 0 |
+| Redeia | 44 | 1 | 0 |
+| Eurostars (Grupo Hotusa) | 203 | 2 | 0 |
+| Dragados | 10 | 0 | 0 |
+| CaixaBank | 38 | 2 | 2 (Data Analyst, Barcelona) |
+| Zurich | — | — | error TLS: `careers.zurich.com` ya no sirve el portal; queda desactivada |

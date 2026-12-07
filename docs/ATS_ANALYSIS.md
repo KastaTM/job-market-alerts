@@ -215,8 +215,8 @@ Cada portal se ha abierto en el navegador integrado, buscando la firma de la pla
 | Redeia | SuccessFactors CSB | talento.carrerasenred.com | 44 ofertas, tabla de 30 por página sin columna de ubicación; la ubicación sale de la microdata |
 | Eurostars | SuccessFactors CSB | jobs.grupohotusa.com (todo el Grupo Hotusa) | 203 ofertas, 10 por página |
 | Dragados | SuccessFactors CSB | careers.appservicedg.com ("Grupo Dragados") | 10 ofertas |
-| CaixaBank | SuccessFactors CSB (por las URLs indexadas `/go/...` y `j2w`) | caixabankcareers.com | **Sin verificar:** el navegador integrado se niega a abrirlo. Lo decidirá el dry-run |
-| Zurich (del grupo 3) | SuccessFactors CSB | careers.zurich.com | **Sin verificar**, por el mismo motivo |
+| CaixaBank | SuccessFactors CSB (por las URLs indexadas `/go/...` y `j2w`) | caixabankcareers.com | El navegador integrado se niega a abrirlo, pero el dry-run real lista 38 ofertas sin errores |
+| Zurich (del grupo 3) | — | careers.zurich.com | **Desactivada:** el servidor rechaza la conexión TLS (`TLSV1_UNRECOGNIZED_NAME`), así que ese host ya no sirve el portal. Falta encontrar el portal actual |
 
 ### 7.2 Identificadas, pero necesitan un conector nuevo
 
