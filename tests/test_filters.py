@@ -40,6 +40,8 @@ def test_role_does_not_match(flt, title):
     "Werkstudent Data Engineer (d/m/w)", "Working Student - Data Analyst",
     "Data Scientist Internship", "Data Analyst Intern", "Data Protection Data Analyst",
     "STAGE 2027 - Data Scientist", "Discover Programme - Data Engineer", "XPLORER Data Analyst",
+    "Praktikant Data Governance, Privacy & AI Regulation (w/m/d)", "Praktikum Data Science (m/w/d)",
+    "Prácticas Data Analyst", "BECA Data Engineer", "Becario/a Data Scientist", "Graduate Trainee - Data Analyst",
 ])
 def test_exclusions(flt, title):
     assert not flt.title_matches(title)
@@ -47,6 +49,7 @@ def test_exclusions(flt, title):
 
 def test_exclusion_is_whole_word(flt):
     assert flt.title_matches("Data Analyst - Internal Audit")
+    assert flt.title_matches("Data Scientist - Becas y Ayudas")  # "Becas" is not "Beca"
     assert flt.title_matches("Data Engineer, International Markets")
 
 
