@@ -30,7 +30,8 @@ roles:
 locations:
   Madrid: [Madrid]
   Getafe: [Getafe]
-  Barcelona: [Barcelona]
+  # Barcelona area: Mango HQ, Roche and Almirall publish under these municipalities.
+  Barcelona: [Barcelona, Palau-solità i Plegamans, Sant Cugat del Vallès, Sant Feliu de Llobregat, Sant Andreu de la Barca]
   Berlín: [Berlin]
   Hamburgo: [Hamburg, Hamburgo]
   Múnich: [Munich, München, Muenchen, Múnich]

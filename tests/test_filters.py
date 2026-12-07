@@ -53,6 +53,8 @@ def test_exclusion_is_whole_word(flt):
 @pytest.mark.parametrize("location", [
     "28050, MADRID, Madrid", "Campus Repsol-Madrid", "Getafe Area", "Lisbon (Airbus Portugal)",
     "Hamburg - Finkenwerder", "United Kingdom - London", "Basel", "München", "Delegacion Barcelona-Barcelona",
+    "Palau-solità i Plegamans, Catalonia, Spain", "Sant Cugat del Vallès", "SANT FELIU DE LLOBREGAT",
+    "SANT ANDREU DE LA BARCA",
 ])
 def test_location_aliases(flt, location):
     assert flt.location_matches((location,))

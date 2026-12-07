@@ -86,7 +86,10 @@ powershell -ExecutionPolicy Bypass -File scripts\register_task.ps1
 
 Antes de `--test-notification`, rellena en `.env` las dos variables de Telegram (ver la sección siguiente).
 
-La tarea `JobMarketAlerts` ejecuta `scripts\run_monitor.cmd` todos los días a las 21:30, en la hora local de Windows, así que el cambio de horario de verano e invierno no requiere nada. Si a esa hora el ordenador está apagado o suspendido, se ejecuta en cuanto vuelva a estar disponible (`StartWhenAvailable`). Solo se lanza con la sesión iniciada y con red.
+La tarea `JobMarketAlerts` ejecuta `scripts\run_monitor.cmd` todos los días a las 21:30, en la hora local de Windows, así que el cambio de horario de verano e invierno no requiere nada. **El ordenador tiene que estar encendido y con tu sesión de Windows iniciada.** La tarea se lanza en tu propio PC; no hay nada ejecutándose en la nube.
+- Si a las 21:30 el PC está apagado o suspendido, la ejecución se hace en cuanto vuelva a estar disponible (`StartWhenAvailable`). No se pierde el día, solo se retrasa.
+- Con `register_task.ps1 -WakeToRun`, Windows despierta el PC de la suspensión a las 21:30. Un PC apagado no se puede despertar.
+- Necesita red: si no hay conexión, espera a que la haya.
 
 - **Logs:** `logs\monitor.log` (ignorado por git).
 - **Estado:** `data\jobs.db`.
