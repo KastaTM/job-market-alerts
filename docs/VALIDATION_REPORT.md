@@ -160,7 +160,7 @@ Ejecución diaria registrada a las 19:30 (hora local), con recuperación si el P
 | Exolum | 7 | 7 | 2 | 0 | 0 |
 | Atos / Eviden | 435 | 435 | 10 | 5 | 0 |
 
-Las peticiones de listado incluyen `robots.txt`.
+En SuccessFactors, las peticiones de listado incluyen la de `robots.txt`; en Amadeus, la de facetas.
 
 - En todas las empresas, el número de ofertas listadas coincide con el total que anuncia el portal. Hubo 0 errores (`ok=True`). Duración: 2 min 53 s.
 - Hubo 12 ofertas relevantes, todas en Madrid, Barcelona o Londres. Por ejemplo: Indra "SENIOR DATA ENGINEER" (Madrid), Telefónica "Data Engineer" (Madrid), MAPFRE "DATA SCIENTIST SENIOR" (Madrid) y Schindler "Business Intelligence & Analytics Specialist" (Alcobendas).
