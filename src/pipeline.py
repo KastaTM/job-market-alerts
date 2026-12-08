@@ -15,6 +15,7 @@ from src.filters import FilterSet
 from src.notifier import NotificationError, TelegramNotifier
 from src.providers.base import JobProvider, ProviderError
 from src.providers.avature import AvatureProvider
+from src.providers.bnpparibas import BnpParibasProvider
 from src.providers.sitemap_jsonld import SitemapJsonLdProvider
 from src.providers.successfactors import SuccessFactorsProvider
 from src.providers.teamtailor import TeamtailorProvider
@@ -88,6 +89,8 @@ def build_provider(company: dict, defaults: dict) -> JobProvider:
         return TeamtailorProvider(base_url=company["base_url"], **common)
     if provider == "avature":
         return AvatureProvider(base_url=company["base_url"], **common)
+    if provider == "bnpparibas":
+        return BnpParibasProvider(base_url=company["base_url"], domains=company.get("domains"), **common)
     if provider == "sitemap_jsonld":
         extra = {"job_pattern": company["job_pattern"]} if company.get("job_pattern") else {}
         return SitemapJsonLdProvider(sitemap_url=company["sitemap_url"], **extra, **common)

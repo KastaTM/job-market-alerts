@@ -1,6 +1,6 @@
 # Companies to monitor. Every career site is described by data only:
 # adding a company = adding a block here (no code changes).
-# Providers: workday, successfactors, teamtailor, avature and sitemap_jsonld
+# Providers: workday, successfactors, teamtailor, avature, sitemap_jsonld and bnpparibas
 # (see the sections at the bottom of this file).
 #
 # How to find host / tenant / site: open the company's job search page; the URL
@@ -410,6 +410,14 @@ companies:
     tenant: once
     site: once_portal_empleo                # ~25 postings, no country facet
 
+  - key: barclays
+    name: Barclays
+    provider: workday
+    enabled: true
+    host: barclays.wd3.myworkdayjobs.com
+    tenant: barclays
+    site: External_Career_Site_Barclays   # ~500 postings; no country facet (search.jobs.barclays is a Radancy front)
+
 # ---------------------------------------------------------------------------
 # SAP SuccessFactors career sites (Career Site Builder with server-rendered
 # results). base_url is the site root; the adapter reads {base_url}/search/
@@ -564,3 +572,16 @@ companies:
     provider: sitemap_jsonld
     enabled: true
     sitemap_url: https://jobs.sap.com/en/jobs/sitemap.xml   # ~1300 postings in one request
+
+# ---------------------------------------------------------------------------
+# BNP Paribas: its own career site group.bnpparibas (verified 2026-12-08).
+# ~2800 postings at 10 per page, so only these job domains are read
+# (~70 pages): Data Analytics 171, Data Management 172, Digital transformation
+# and data 168, Digital IT 169, Information technology 6, Technology 174.
+
+  - key: bnpparibas
+    name: BNP Paribas
+    provider: bnpparibas
+    enabled: true
+    base_url: https://group.bnpparibas/en/careers/all-job-offers
+    domains: [171, 172, 168, 169, 6, 174]

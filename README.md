@@ -1,6 +1,6 @@
 # Job Market Alerts (POC)
 
-Consulta cada día los portales de empleo corporativos de 56 empresas activas (lista en `config/companies.yaml`): 36 en Workday (DWS va dentro de Deutsche Bank), 16 en SAP SuccessFactors, 2 en Teamtailor, 1 en Avature y SAP a través del sitemap de su web de empleo. Filtra las ofertas por puesto y ubicación y avisa por Telegram de las nuevas. Guarda el estado en SQLite.
+Consulta cada día los portales de empleo corporativos de 58 empresas activas (lista en `config/companies.yaml`): 37 en Workday (DWS va dentro de Deutsche Bank), 16 en SAP SuccessFactors, 2 en Teamtailor, 1 en Avature, SAP a través del sitemap de su web de empleo y BNP Paribas a través de su web. Filtra las ofertas por puesto y ubicación y avisa por Telegram de las nuevas. Guarda el estado en SQLite.
 
 > **Dónde se ejecuta:** cada día a las 19:30 (configurable) en un ordenador con Windows (Programador de tareas). Workday responde `HTTP 429` a las peticiones que llegan desde GitHub Actions (ver `docs/VALIDATION_REPORT.md`, sección 6), así que el cron de GitHub está desactivado. El workflow se conserva para ejecuciones manuales o para un runner propio.
 
@@ -19,6 +19,7 @@ src/providers/successfactors.py  adaptador para portales SuccessFactors con resu
 src/providers/teamtailor.py      adaptador Teamtailor (feed RSS público)
 src/providers/avature.py         adaptador Avature (páginas de búsqueda)
 src/providers/sitemap_jsonld.py  sitemap de ofertas + JSON-LD JobPosting (SAP)
+src/providers/bnpparibas.py      web de empleo de BNP Paribas (HTML, filtrada por áreas)
 src/providers/http.py            timeouts, reintentos y robots.txt (con comodines) comunes
 src/filters.py          filtros sin distinguir mayúsculas ni acentos, por palabra completa
 src/database.py         SQLite: identidad (empresa, requisición), estados de notificación

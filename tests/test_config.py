@@ -16,7 +16,7 @@ def test_companies_are_complete_and_unique():
     keys = [c["key"] for c in companies]
     assert len(keys) == len(set(keys))
     for c in companies:
-        assert c["provider"] in ("workday", "successfactors", "teamtailor", "avature", "sitemap_jsonld"), c["key"]
+        assert c["provider"] in ("workday", "successfactors", "teamtailor", "avature", "sitemap_jsonld", "bnpparibas"), c["key"]
         if c["provider"] == "workday":
             assert {"key", "name", "host", "tenant", "site"} <= c.keys(), c["key"]
             assert c["host"].split(".")[0] == c["tenant"], c["key"]

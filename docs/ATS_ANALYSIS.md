@@ -264,3 +264,14 @@ Cada portal se ha abierto en el navegador integrado, buscando la firma de la pla
 Además, `urllib.robotparser` no entiende los comodines `*` y `$` (por ejemplo `Disallow: /*?q=` en SAP o `Disallow: /*/Careers/*qtvc=` en Avature). Ahora todos los adaptadores usan `RobotsPolicy` (`src/providers/http.py`), que los aplica según el RFC 9309: gana la regla más larga y, en caso de empate, `Allow`.
 
 **Estado:** implementado, probado (191 tests) y verificado con un dry-run real desde el PC: 4 empresas, 0 errores, 5 ofertas relevantes. Detalle en `docs/VALIDATION_REPORT.md`, sección 10.
+
+## 9. BNP Paribas y Barclays (8 de diciembre)
+
+| Empresa | Plataforma | Comprobado | Cómo se añade |
+|---|---|---|---|
+| Barclays | Workday (`barclays.wd3`, site `External_Career_Site_Barclays`). La web search.jobs.barclays es un escaparate de Radancy que enlaza a ese Workday | CXS 200, 493 ofertas; las facetas no incluyen el país | Solo configuración, sin filtro de país (unas 25 páginas) |
+| BNP Paribas | Web propia group.bnpparibas. Detrás está Avature (`bwelcome.hr.bnpparibas`), pero sin búsqueda pública (`/SearchJobs` da 404) | HTML de servidor, 10 ofertas por página y unas 278 páginas en total. Los filtros de área (`form[domain][]`) van en la URL y funcionan con `page`. Las páginas pasado el final repiten resultados, así que manda el paginador. Cada oferta lleva un `JobPosting` en JSON-LD | Conector nuevo `bnpparibas`, limitado a 6 áreas (Data Analytics, Data Management, Digital transformation and data, Digital IT, Information technology y Technology): unas 70 páginas |
+
+Sobre el `robots.txt` de BNP: prohíbe parámetros como `?q=`, `?domain=`, `?NumPage` y `?categories=`, pero no `form[...]` ni `page`. El adaptador comprueba cada URL con `RobotsPolicy`. Aun así, `?domain=` sugiere que no quieren que se rastreen los listados filtrados por área con su antiguo parámetro. Si se prefiere no usar el filtro, la alternativa es recorrer las ~278 páginas al día; vaciar `domains` en la configuración lo hace.
+
+**Estado:** implementado y con tests (196). Pendiente: dry-run real desde el PC.
