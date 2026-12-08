@@ -274,4 +274,4 @@ Además, `urllib.robotparser` no entiende los comodines `*` y `$` (por ejemplo `
 
 Sobre el `robots.txt` de BNP: prohíbe parámetros como `?q=`, `?domain=`, `?NumPage` y `?categories=`, pero no `form[...]` ni `page`. El adaptador comprueba cada URL con `RobotsPolicy`. Aun así, `?domain=` sugiere que no quieren que se rastreen los listados filtrados por área con su antiguo parámetro. Si se prefiere no usar el filtro, la alternativa es recorrer las ~278 páginas al día; vaciar `domains` en la configuración lo hace.
 
-**Estado:** implementado y con tests (196). Pendiente: dry-run real desde el PC.
+**Estado:** implementado, con tests (196) y verificado con un dry-run real: Barclays lista 493 ofertas y BNP 689 (20 relevantes), sin errores. Detalle en `docs/VALIDATION_REPORT.md`, sección 11.

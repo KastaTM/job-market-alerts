@@ -197,3 +197,15 @@ En SuccessFactors, las peticiones de listado incluyen la de `robots.txt`; en Ama
 
 - SAP hace unas 54 peticiones de detalle al día (unos 43 s). Las ofertas con título que encaja pero fuera de tus ciudades no se guardan, así que se vuelven a consultar cada día.
 - Estimación de una ejecución completa con las 56 empresas: unos 20 minutos (Workday 13, SuccessFactors 3,5, estas 4 unos 2,5). Cabe en el límite de 30 minutos de la tarea programada.
+
+## 11. Barclays y BNP Paribas: dry-run real (2026-12-08 21:16–21:18, Windows)
+
+| Empresa | Listadas | Peticiones de listado | Título encaja | Relevantes |
+|---|---|---|---|---|
+| Barclays (Workday) | 493 (= total anunciado) | 25 | 15 | 0 |
+| BNP Paribas (6 áreas) | 689 | 70 (robots + 69 páginas, las que indica el paginador) | 49 | 20 (Madrid, Lisboa, Bruselas, Múnich) |
+
+- `ok=True`, 0 errores, 1 min 46 s.
+- Base de datos del usuario en ese momento: `baseline` 84, `sent` 7. Ya se han enviado 7 avisos reales en las ejecuciones programadas.
+- Corrección tras la prueba: la ubicación de BNP salía repetida ("Madrid, Community of Madrid, Spain; Madrid, ES"). Ahora la del JSON-LD solo se usa si el listado no trae ninguna.
+- Observado sin corregir: BNP publica a veces la misma oferta con varias URLs (por ejemplo "Data Analyst HR" y "Data Analyst HR-1", o "Functional Data Engineer - HQ Bruxelles / Brussel / Brussels", una por idioma). Cada URL cuenta como una oferta, así que pueden llegar 2 o 3 avisos de la misma.

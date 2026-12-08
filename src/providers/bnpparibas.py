@@ -113,7 +113,9 @@ class BnpParibasProvider(JobProvider):
         locations, country = job_locations(job.get("jobLocation"))
         ident = (job.get("identifier") or {}).get("value") if isinstance(job.get("identifier"), dict) else None
         return posting.with_updates(
-            locations=tuple(dict.fromkeys(posting.locations + locations)),
+            # The listing text ("Madrid, Community of Madrid, Spain") is more
+            # complete than the JSON-LD ("Madrid, ES"): use the latter only as fallback.
+            locations=posting.locations or locations,
             posted_date=(str(job.get("datePosted") or "")[:10] or None),
             country=country,
             detailed=True,

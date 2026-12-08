@@ -76,5 +76,5 @@ def test_enrich_adds_date_and_requisition():
     detailed = p.enrich(posting)
     assert detailed.posted_date == "2026-12-08"
     assert detailed.extra["requisition"] == "1234567890100127649"
-    assert detailed.locations[0] == "Lisbon, Lisbon, Portugal"
+    assert detailed.locations == ("Lisbon, Lisbon, Portugal",)  # JSON-LD only as fallback
     assert detailed.detailed
