@@ -16,6 +16,7 @@ from src.notifier import NotificationError, TelegramNotifier
 from src.providers.base import JobProvider, ProviderError
 from src.providers.avature import AvatureProvider
 from src.providers.bnpparibas import BnpParibasProvider
+from src.providers.combined import CombinedProvider
 from src.providers.sitemap_jsonld import SitemapJsonLdProvider
 from src.providers.successfactors import SuccessFactorsProvider
 from src.providers.teamtailor import TeamtailorProvider
@@ -76,13 +77,18 @@ def build_provider(company: dict, defaults: dict) -> JobProvider:
     }
     provider = company.get("provider")
     if provider == "workday":
-        return WorkdayProvider(
-            host=company["host"],
-            tenant=company["tenant"],
-            site=company["site"],
-            facet_filter=company.get("facet_filter"),
-            **common,
-        )
+        sites = [company["site"], *company.get("extra_sites", [])]
+        providers = [
+            WorkdayProvider(
+                host=company["host"],
+                tenant=company["tenant"],
+                site=site,
+                facet_filter=company.get("facet_filter"),
+                **common,
+            )
+            for site in sites
+        ]
+        return providers[0] if len(providers) == 1 else CombinedProvider(providers)
     if provider == "successfactors":
         return SuccessFactorsProvider(base_url=company["base_url"], **common)
     if provider == "teamtailor":

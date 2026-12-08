@@ -209,3 +209,9 @@ En SuccessFactors, las peticiones de listado incluyen la de `robots.txt`; en Ama
 - Base de datos del usuario en ese momento: `baseline` 84, `sent` 7. Ya se han enviado 7 avisos reales en las ejecuciones programadas.
 - Corrección tras la prueba: la ubicación de BNP salía repetida ("Madrid, Community of Madrid, Spain; Madrid, ES"). Ahora la del JSON-LD solo se usa si el listado no trae ninguna.
 - Observado sin corregir: BNP publica a veces la misma oferta con varias URLs (por ejemplo "Data Analyst HR" y "Data Analyst HR-1", o "Functional Data Engineer - HQ Bruxelles / Brussel / Brussels", una por idioma). Cada URL cuenta como una oferta, así que pueden llegar 2 o 3 avisos de la misma.
+
+## 12. DWS: ¿salen sus ofertas en DBWebsite? (2026-12-08, navegador)
+
+Para cada oferta de `db.wd3…/DWSWebsite` (91), se buscó su requisición en `DBWebsite`. Unas 3 de cada 4 aparecen en los dos sitios; unas 18 solo en DWSWebsite. La mayoría de estas son de la India, pero también hay algunas de Reino Unido o Alemania (por ejemplo "DWS - Senior Team Manager Technology" y varios puestos de riesgos en Londres). DWSWebsite tiene la misma faceta `Country` (España 14, Reino Unido 9, Alemania 7…).
+
+Cambio: la entrada `deutsche_bank` lee ahora los dos sitios (`extra_sites: [DWSWebsite]`) como una sola fuente (`CombinedProvider`). Si una requisición ya ha salido en DBWebsite, no se repite, así que no habrá avisos duplicados. Las ofertas que solo están en DWSWebsite y encajen con los filtros llegarán como nuevas en la próxima ejecución, aunque no lo sean.

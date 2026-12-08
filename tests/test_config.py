@@ -4,6 +4,7 @@ import pytest
 
 from src.filters import FilterSet
 from src.pipeline import build_provider, load_yaml
+from src.providers.combined import CombinedProvider
 from src.providers.successfactors import SuccessFactorsProvider
 from src.providers.workday import WorkdayProvider
 from tests.conftest import ROOT
@@ -34,8 +35,12 @@ def test_every_company_builds_a_provider():
     for c in CFG["companies"]:
         provider = build_provider(c, CFG.get("defaults", {}))
         if c["provider"] == "workday":
-            assert isinstance(provider, WorkdayProvider)
-            assert provider.api_base == f"https://{c['host']}/wday/cxs/{c['tenant']}/{c['site']}"
+            subs = provider.providers if isinstance(provider, CombinedProvider) else [provider]
+            assert all(isinstance(p, WorkdayProvider) for p in subs)
+            assert [p.api_base for p in subs] == [
+                f"https://{c['host']}/wday/cxs/{c['tenant']}/{site}"
+                for site in [c["site"], *c.get("extra_sites", [])]
+            ]
         elif c["provider"] == "successfactors":
             assert isinstance(provider, SuccessFactorsProvider)
             assert provider.search_url(0) == f"{c['base_url'].rstrip('/')}/search/?q=&startrow=0"

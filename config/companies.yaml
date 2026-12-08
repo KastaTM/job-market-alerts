@@ -70,6 +70,10 @@ companies:
     host: db.wd3.myworkdayjobs.com
     tenant: db
     site: DBWebsite
+    # DWS jobs are on a second site of the same tenant; most are also on
+    # DBWebsite but not all (2026-12-08: ~18 of 91 only on DWSWebsite).
+    # Both are read as one source; repeated requisitions are skipped.
+    extra_sites: [DWSWebsite]
     facet_filter:
       parameter: Country
       values: *target_countries
