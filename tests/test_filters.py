@@ -29,8 +29,9 @@ def test_role_matches(flt, title):
 
 
 @pytest.mark.parametrize("title", [
-    "Software Engineer", "Payroll Administrator", "ML Engineer, Model Development (m/f)",
+    "Software Engineer", "Payroll Administrator", "HTML Developer", "XML Integration Specialist",
     "Database Administrator",  # 'data' alone is not a role
+    "Data Center Technician", "Process Analytical Technology Scientist",
 ])
 def test_role_does_not_match(flt, title):
     assert not flt.title_matches(title)
@@ -63,7 +64,10 @@ def test_location_aliases(flt, location):
     assert flt.location_matches((location,))
 
 
-@pytest.mark.parametrize("location", ["Toulouse Area", "Bangalore Area", "Taufkirchen / Ottobrunn", "6 Locations"])
+@pytest.mark.parametrize("location", [
+    "Toulouse Area", "Bangalore Area", "6 Locations", "Immenstaad am Bodensee", "Rotterdam",
+    "Porto, Porto District, Portugal", "United Kingdom - Sunbury", "Saint-Ouen, FR",
+])
 def test_location_rejected(flt, location):
     assert not flt.location_matches((location,))
 
@@ -111,3 +115,24 @@ def test_broader_roles_added_2026_12_10(title):
 def test_ai_ia_are_whole_words_and_exclusions_still_apply(title):
     shipped = FilterSet.load(ROOT / "config" / "filters.yaml").default
     assert not shipped.title_matches(title)
+
+
+@pytest.mark.parametrize("title", [
+    "Senior ML Engineer, Biologics Discovery - ES", "Data Engineering Lead", "Data Management & Governance Senior Specialist",
+    "Associate Director, Real World Data Science", "Data Quality Developer", "Senior Data Integration Engineer",
+    "Director, Data Product Centre of Excellence", "Full Stack Developer (Data Products)", "Semantics Data Developer",
+    "ARQUITECTO/A BIG DATA ON PREMISE", "Data Ops Engineer (d/f/m)", "DataOps Engineer", "People Analytics Manager",
+    "AI/ML Platform Lead",
+])
+def test_roles_added_2026_12_11(title):
+    shipped = FilterSet.load(ROOT / "config" / "filters.yaml").default
+    assert shipped.title_matches(title)
+
+
+@pytest.mark.parametrize("location", [
+    "Boadilla del Monte", "MAJADAHONDA, M, ES", "MD, ES", "Canary Wharf, 1 Churchill Place", "Amstelveen, NL",
+    "Taufkirchen / Ottobrunn", "Unterschleißheim", "Oeiras, Lisboa", "Kaiseraugst", "Viladecans",
+    "L'Hospitalet de Llobregat", "Diegem", "Eschborn", "Sandyford, Dublin 18", "Rivas-Vaciamadrid",
+])
+def test_nearby_towns_count_as_the_city(flt, location):
+    assert flt.location_matches((location,))

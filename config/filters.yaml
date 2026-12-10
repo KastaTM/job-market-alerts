@@ -31,6 +31,23 @@ roles:
   - Advanced Analytics
   - GenAI
   - Agentic
+  # 2026-12-11, after reviewing near_misses.csv (data titles in the user's
+  # cities that no role matched). "ML" is a whole word: it matches
+  # "Senior ML Engineer" and "AI/ML", not "HTML" or "XML". "Analytics" alone
+  # also lets in sales roles such as "Account Executive - Analytics".
+  - Data Management
+  - Data Science
+  - Data Engineering
+  - Data Quality
+  - Data Integration
+  - Data Product
+  - Data Products
+  - Data Developer
+  - Big Data
+  - DataOps
+  - Data Ops
+  - ML
+  - Analytics
   # Spanish / Portuguese titles (Spanish portals often write "Ingeniero/a").
   - Científico de Datos
   - Científica de Datos
@@ -57,20 +74,40 @@ roles:
 # locations in English or in their own format ("Lisbon (Airbus Portugal)",
 # "28050, MADRID, Madrid", "Campus Repsol-Madrid"), hence the aliases.
 locations:
-  Madrid: [Madrid]
+  # Madrid area: companies publish under their campus municipality
+  # (Santander in Boadilla del Monte, MAPFRE in Majadahonda). "MD, ES" is the
+  # Comunidad de Madrid region code some SuccessFactors sites use without a city.
+  Madrid: [Madrid, "MD, ES", Boadilla del Monte, Majadahonda, Alcobendas, San Sebastián de los Reyes,
+           Las Rozas, Pozuelo de Alarcón, Pozuelo, Tres Cantos, Leganés, Alcorcón, Móstoles,
+           Fuenlabrada, Coslada, San Fernando de Henares, Torrejón de Ardoz, Alcalá de Henares,
+           Rivas-Vaciamadrid, Valdemoro, Villaviciosa de Odón]
   Getafe: [Getafe]
-  # Barcelona area: Mango HQ, Roche and Almirall publish under these municipalities.
-  Barcelona: [Barcelona, Palau-solità i Plegamans, Sant Cugat del Vallès, Sant Feliu de Llobregat, Sant Andreu de la Barca]
-  Berlín: [Berlin]
-  Hamburgo: [Hamburg, Hamburgo]
-  Múnich: [Munich, München, Muenchen, Múnich]
-  Londres: [London, Londres]
-  Bruselas: [Brussels, Bruxelles, Brussel, Bruselas]
-  Ámsterdam: [Amsterdam]
-  Frankfurt: [Frankfurt]
-  Lisboa: [Lisbon, Lisboa]
-  Dublín: [Dublin]
-  Basilea: [Basel, Basilea, Bâle]
+  # Barcelona area: Mango HQ, Roche, Almirall, Vueling publish under these municipalities.
+  Barcelona: [Barcelona, Palau-solità i Plegamans, Sant Cugat del Vallès, Sant Feliu de Llobregat,
+              Sant Andreu de la Barca, Hospitalet de Llobregat, Cornellà de Llobregat,
+              Esplugues de Llobregat, Sant Joan Despí, Sant Just Desvern, El Prat de Llobregat,
+              Viladecans, Castelldefels, Gavà, Badalona, Sant Adrià de Besòs,
+              Cerdanyola del Vallès, Sabadell, Terrassa, Rubí, Molins de Rei]
+  Berlín: [Berlin, Berlín, Schönefeld, Teltow]
+  Hamburgo: [Hamburg, Hamburgo, Finkenwerder, Norderstedt]
+  # Munich area: Airbus (Ottobrunn, Taufkirchen), Infineon (Neubiberg), campuses in Garching.
+  Múnich: [Munich, München, Muenchen, Múnich, Garching, Unterschleißheim, Ismaning, Unterföhring,
+           Aschheim, Ottobrunn, Taufkirchen, Neubiberg, Planegg, Martinsried, Grasbrunn,
+           Oberhaching, Hallbergmoos]
+  # London: Canary Wharf (Barclays, HSBC...) is written without "London".
+  Londres: [London, Londres, Canary Wharf, Croydon, Uxbridge, Stockley Park, Chiswick, Hammersmith]
+  Bruselas: [Brussels, Bruxelles, Brussel, Bruselas, Diegem, Zaventem, Machelen, Vilvoorde,
+             Anderlecht, Ixelles, Elsene, Etterbeek, Evere, Uccle, Woluwe]
+  # Amsterdam area: Amstelveen (Atos/Eviden, KPMG), Hoofddorp, Schiphol.
+  Ámsterdam: [Amsterdam, Ámsterdam, Amstelveen, Hoofddorp, Schiphol, Diemen]
+  Frankfurt: [Frankfurt, Eschborn, Offenbach, Bad Homburg, Oberursel, Neu-Isenburg, Kronberg]
+  Lisboa: [Lisbon, Lisboa, Oeiras, Porto Salvo, Carnaxide, Linda-a-Velha, Amadora, Sintra, Cascais,
+           Almada, Loures, Odivelas]
+  Dublín: [Dublin, Dublín, Sandyford, Blanchardstown, Leixlip, Swords, Tallaght, Citywest,
+           Dún Laoghaire]
+  # Basel area: Roche Kaiseraugst, J&J Allschwil.
+  Basilea: [Basel, Basilea, Bâle, Allschwil, Kaiseraugst, Pratteln, Muttenz, Riehen, Birsfelden,
+            Münchenstein]
 
 exclusions:
   - Werkstudent
