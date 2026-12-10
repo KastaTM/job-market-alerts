@@ -18,6 +18,17 @@ roles:
   - Data Governance
   - Business Intelligence
   - Analytics Engineer
+  # Companies name the same jobs differently (2026-12-10, after BBVA's
+  # "Data Analytics & AI Solutions Specialist" was missed). "AI" / "IA" are
+  # whole words: they match "AI Product Owner", "Lead AI", "Ingeniero/a IA",
+  # "AI/ML Engineer", but not "GenAI", "Maintenance" or "Asia".
+  - AI
+  - IA
+  - Data Analytics
+  - Data & Analytics
+  - AI Specialist
+  - AI Solutions
+  - Advanced Analytics
   # Spanish / Portuguese titles (Spanish portals often write "Ingeniero/a").
   - Científico de Datos
   - Científica de Datos

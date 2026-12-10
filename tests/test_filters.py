@@ -82,3 +82,30 @@ def test_company_override_replaces_only_given_keys():
     assert not airbus.is_relevant(posting("Data Scientist", "Madrid"))
     assert other.is_relevant(posting("Data Scientist", "Madrid"))
     assert not airbus.title_matches("Data Scientist Intern")  # exclusions inherited
+
+
+@pytest.mark.parametrize("title", [
+    "Data Analytics & AI Solutions Specialist - Manager II",   # BBVA, missed on 2026-12-10
+    "Head of Data Analytics",
+    "Data & Analytics Manager",
+    "Advanced Analytics Lead",
+    "AI Product Owner",
+    "Lead AI Consultant",
+    "AI/ML Engineer",
+    "Especialista IA Generativa",
+    "Responsable de IA y Datos",
+])
+def test_broader_roles_added_2026_12_10(title):
+    shipped = FilterSet.load(ROOT / "config" / "filters.yaml").default
+    assert shipped.title_matches(title)
+
+
+@pytest.mark.parametrize("title", [
+    "Maintenance Technician",      # "ai" inside a word
+    "Sales Manager Asia",          # "ia" inside a word
+    "GenAI Evangelist",            # not a whole word
+    "AI Intern",                   # role matches, but the exclusion wins
+])
+def test_ai_ia_are_whole_words_and_exclusions_still_apply(title):
+    shipped = FilterSet.load(ROOT / "config" / "filters.yaml").default
+    assert not shipped.title_matches(title)
