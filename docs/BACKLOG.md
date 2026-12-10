@@ -11,7 +11,7 @@ Ordenado por impacto. Nada de esto es necesario para validar la POC.
 
 ## Cobertura
 6. **Títulos en alemán.** El español ya está activo desde el 7 de diciembre (Ingeniero/a de Datos, Científico/a de Datos, Arquitecto/a de Datos, Ingeniero/a de IA, Inteligencia Artificial, Gobierno del Dato…). Faltarían equivalentes en alemán, como "Datenwissenschaftler" o "Dateningenieur".
-7. **Alias de ubicación adicionales.** Por ejemplo "Taufkirchen / Ottobrunn" (zona de Múnich en Airbus), "Sant Cugat", "Las Rozas" o "Alcobendas" (área metropolitana de Madrid), si interesan.
+7. ~~**Alias de ubicación adicionales.**~~ Hecho el 2026-12-11: cada ciudad incluye los municipios de su área (Boadilla del Monte, Majadahonda, Canary Wharf, Amstelveen, Taufkirchen / Ottobrunn, Oeiras, Kaiseraugst…), ver `config/filters.yaml`.
 8. **Exclusión "Beca".** Airbus publica becas con títulos como "#BECA AHE - Technical Data Engineer" que hoy pasan el filtro de título.
 9. **Nuevos proveedores.** Ver `docs/ATS_ANALYSIS.md`, secciones 6 a 8. Hechos: Workday, SuccessFactors CSB, Teamtailor, Avature y sitemap con JSON-LD (SAP). Descartados por `robots.txt`: SuccessFactors "clásico" (Naturgy, Sabadell, LaLiga), la API de SmartRecruiters y los portales "Unify" de SuccessFactors (Moeve, BMW, BASF, SEAT/CUPRA, Hyundai). Siguientes candidatos: Oracle (Mahou, Mercedes-Benz) y Siemens (Avature) si se encuentra cómo filtrar por país.
 10. **Roche.** Filtrar en servidor con la faceta `locations` (ciudades) si su volumen crece hacia las 2000 ofertas. Hoy se recorre entera (unas 60 peticiones).
