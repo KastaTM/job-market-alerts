@@ -94,6 +94,9 @@ def test_company_override_replaces_only_given_keys():
     "AI/ML Engineer",
     "Especialista IA Generativa",
     "Responsable de IA y Datos",
+    "GenAI Evangelist",
+    "Senior Agentic Systems Developer",
+    "MLOps Platform Lead",
 ])
 def test_broader_roles_added_2026_12_10(title):
     shipped = FilterSet.load(ROOT / "config" / "filters.yaml").default
@@ -103,7 +106,6 @@ def test_broader_roles_added_2026_12_10(title):
 @pytest.mark.parametrize("title", [
     "Maintenance Technician",      # "ai" inside a word
     "Sales Manager Asia",          # "ia" inside a word
-    "GenAI Evangelist",            # not a whole word
     "AI Intern",                   # role matches, but the exclusion wins
 ])
 def test_ai_ia_are_whole_words_and_exclusions_still_apply(title):

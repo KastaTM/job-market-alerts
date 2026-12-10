@@ -21,7 +21,7 @@ roles:
   # Companies name the same jobs differently (2026-12-10, after BBVA's
   # "Data Analytics & AI Solutions Specialist" was missed). "AI" / "IA" are
   # whole words: they match "AI Product Owner", "Lead AI", "Ingeniero/a IA",
-  # "AI/ML Engineer", but not "GenAI", "Maintenance" or "Asia".
+  # "AI/ML Engineer", but not "Maintenance" or "Asia" ("GenAI" has its own entry).
   - AI
   - IA
   - Data Analytics
@@ -29,6 +29,8 @@ roles:
   - AI Specialist
   - AI Solutions
   - Advanced Analytics
+  - GenAI
+  - Agentic
   # Spanish / Portuguese titles (Spanish portals often write "Ingeniero/a").
   - Científico de Datos
   - Científica de Datos
